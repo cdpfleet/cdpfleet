@@ -1,0 +1,286 @@
+{
+  "language": "node",
+  "functions": {
+    "reads": [
+      {
+        "page": "book",
+        "status": "200",
+        "picked": {
+          "title": "A Light in the Attic",
+          "price": "£51.77",
+          "stock": "In stock (22 available)"
+        },
+        "text_chars": 2140
+      },
+      {
+        "page": "wikipedia",
+        "status": "200",
+        "picked": {
+          "title": "Web scraping",
+          "updated": "This page was last edited on 16 November 2026, at 04:13 (UTC)."
+        },
+        "text_chars": 24872
+      }
+    ],
+    "wall_ms": 13290,
+    "records": 2,
+    "thread_seconds": 13,
+    "calls": [
+      {
+        "tool": "scrape",
+        "ms": 5654,
+        "error": false
+      },
+      {
+        "tool": "scrape",
+        "ms": 7636,
+        "error": false
+      }
+    ]
+  },
+  "browser": {
+    "pause_ms": 0,
+    "session_id": "1c875bb8-0947-405d-88d9-67b6158dfcb5",
+    "launched": "Launched chromium 148.0.7778.96 (linux_headless, 1 thread(s)), session 1c875bb8-0947-405d-88d9-67b6158dfcb5",
+    "closed": true,
+    "reads": [
+      {
+        "page": "book",
+        "status": "200",
+        "picked": {
+          "title": "A Light in the Attic",
+          "price": "£51.77",
+          "stock": "In stock (22 available)"
+        },
+        "text_chars": 2615
+      },
+      {
+        "page": "wikipedia",
+        "status": "200",
+        "picked": {
+          "title": "Web scraping",
+          "updated": "This page was last edited on 16 November 2026, at 04:13 (UTC)."
+        },
+        "text_chars": 25056
+      }
+    ],
+    "wall_ms": 4610,
+    "engine": "chromium",
+    "weight": 1,
+    "thread_seconds": 4.3,
+    "calls": [
+      {
+        "tool": "launch_browser",
+        "ms": 622,
+        "error": false
+      },
+      {
+        "tool": "navigate",
+        "ms": 2599,
+        "error": false
+      },
+      {
+        "tool": "evaluate",
+        "ms": 64,
+        "error": false
+      },
+      {
+        "tool": "snapshot",
+        "ms": 151,
+        "error": false
+      },
+      {
+        "tool": "navigate",
+        "ms": 711,
+        "error": false
+      },
+      {
+        "tool": "evaluate",
+        "ms": 64,
+        "error": false
+      },
+      {
+        "tool": "snapshot",
+        "ms": 368,
+        "error": false
+      },
+      {
+        "tool": "close_browser",
+        "ms": 22,
+        "error": false
+      }
+    ]
+  },
+  "browser_paced": {
+    "pause_ms": 3000,
+    "session_id": "bc220d64-0c8e-4353-afbb-1e4200c73784",
+    "launched": "Launched chromium 148.0.7778.96 (linux_headless, 1 thread(s)), session bc220d64-0c8e-4353-afbb-1e4200c73784",
+    "closed": true,
+    "reads": [
+      {
+        "page": "book",
+        "status": "200",
+        "picked": {
+          "title": "A Light in the Attic",
+          "price": "£51.77",
+          "stock": "In stock (22 available)"
+        },
+        "text_chars": 2615
+      },
+      {
+        "page": "wikipedia",
+        "status": "200",
+        "picked": {
+          "title": "Web scraping",
+          "updated": "This page was last edited on 16 November 2026, at 04:13 (UTC)."
+        },
+        "text_chars": 25056
+      }
+    ],
+    "wall_ms": 26832,
+    "engine": "chromium",
+    "weight": 1,
+    "thread_seconds": 26.5,
+    "calls": [
+      {
+        "tool": "launch_browser",
+        "ms": 594,
+        "error": false
+      },
+      {
+        "tool": "navigate",
+        "ms": 2968,
+        "error": false
+      },
+      {
+        "tool": "evaluate",
+        "ms": 67,
+        "error": false
+      },
+      {
+        "tool": "snapshot",
+        "ms": 128,
+        "error": false
+      },
+      {
+        "tool": "navigate",
+        "ms": 1747,
+        "error": false
+      },
+      {
+        "tool": "evaluate",
+        "ms": 72,
+        "error": false
+      },
+      {
+        "tool": "snapshot",
+        "ms": 234,
+        "error": false
+      },
+      {
+        "tool": "close_browser",
+        "ms": 22,
+        "error": false
+      }
+    ]
+  },
+  "named": {
+    "agents": [
+      {
+        "browser_name": "research",
+        "as_named": true,
+        "session_id": "5a516f09-b0a8-4d89-b1ee-4907ef613225",
+        "seen": {
+          "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+          "title": "A Light in the Attic | Books to Scrape - Sandbox"
+        },
+        "calls": [
+          {
+            "tool": "launch_browser",
+            "ms": 769,
+            "error": false
+          },
+          {
+            "tool": "navigate",
+            "ms": 4178,
+            "error": false
+          },
+          {
+            "tool": "evaluate",
+            "ms": 58,
+            "error": false
+          },
+          {
+            "tool": "account",
+            "ms": 109,
+            "error": false
+          },
+          {
+            "tool": "close_browser",
+            "ms": 37,
+            "error": false
+          },
+          {
+            "tool": "account",
+            "ms": 103,
+            "error": false
+          }
+        ]
+      },
+      {
+        "browser_name": "checkout",
+        "as_named": true,
+        "session_id": "e229eae4-d13a-45ef-9e7d-4a3ac0900917",
+        "seen": {
+          "url": "https://en.wikipedia.org/wiki/Web_scraping",
+          "title": "Web scraping - Wikipedia"
+        },
+        "calls": [
+          {
+            "tool": "launch_browser",
+            "ms": 432,
+            "error": false
+          },
+          {
+            "tool": "navigate",
+            "ms": 1861,
+            "error": false
+          },
+          {
+            "tool": "evaluate",
+            "ms": 29,
+            "error": false
+          },
+          {
+            "tool": "navigate",
+            "ms": 36,
+            "error": true
+          },
+          {
+            "tool": "close_browser",
+            "ms": 22,
+            "error": false
+          }
+        ]
+      }
+    ],
+    "distinct_mcp_sessions": 2,
+    "distinct_browser_sessions": 2,
+    "unnamed": {
+      "error": true,
+      "text": "No browser named \"default\". Open: checkout, research (pass browser_name)."
+    },
+    "live_sessions_during": 2,
+    "closed": {
+      "research": true,
+      "checkout": true
+    },
+    "live_sessions_after": 0,
+    "live_zero_after_ms": 103,
+    "thread_seconds": {
+      "research": 4.8,
+      "checkout": 4.9
+    }
+  },
+  "measured_at": "2026-11-23"
+}
