@@ -4,6 +4,7 @@ Hard, real browser-automation problems solved end to end — what we tried, whic
 
 | # | Case | Difficulty | Browsers |
 |---|---|---|---|
+| #92 | [When the fleet is full: 503 capacity_full and Retry-After, vs your own 429 thread cap](92-shared-capacity-full) | Easy | Chromium |
 | #91 | [Read a page from an AI assistant in one call: MCP Functions vs driving a browser](91-mcp-functions-vs-browser) | Easy | Chromium |
 | #90 | [What a warmup job leaves behind: the cookies, storage and visit history in the profile it warmed](90-what-a-warmup-leaves-behind) | Medium | Camoufox |
 | #89 | [Watch a page live: its XHR calls, DOM changes and WebSocket messages over SSE and a signed webhook](89-watch-a-page-live) | Medium | Google Chrome |

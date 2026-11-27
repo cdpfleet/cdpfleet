@@ -1,0 +1,57 @@
+{
+  "language": "node",
+  "shared": {
+    "attempts": [
+      {
+        "at_s": 0.1,
+        "status": 503,
+        "error": "shared_capacity_full",
+        "retry_after": "5",
+        "meaning": "the fleet is full: wait Retry-After and try again"
+      },
+      {
+        "at_s": 5.2,
+        "status": 503,
+        "error": "shared_capacity_full",
+        "retry_after": "5",
+        "meaning": "the fleet is full: wait Retry-After and try again"
+      },
+      {
+        "at_s": 10.3,
+        "status": 503,
+        "error": "shared_capacity_full",
+        "retry_after": "5",
+        "meaning": "the fleet is full: wait Retry-After and try again"
+      },
+      {
+        "at_s": 15.4,
+        "status": 503,
+        "error": "shared_capacity_full",
+        "retry_after": "5",
+        "meaning": "the fleet is full: wait Retry-After and try again"
+      }
+    ],
+    "got_session": false,
+    "threads_left": 0
+  },
+  "community": {
+    "status": 503,
+    "error": "shared_capacity_full",
+    "retry_after": "5",
+    "meaning": "the fleet is full: wait Retry-After and try again",
+    "threads_left": 0
+  },
+  "dedicated": {
+    "threads": 10,
+    "held": 10,
+    "over_cap": {
+      "status": 429,
+      "error": "threads_exceeded",
+      "retry_after": "1",
+      "in_use": 10,
+      "meaning": "your own plan is at its thread cap: end a session or wait for one"
+    },
+    "threads_left": 0
+  },
+  "measured_at": "2026-11-27"
+}
