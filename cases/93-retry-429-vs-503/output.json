@@ -1,0 +1,98 @@
+{
+  "language": "node",
+  "threads": 10,
+  "filled": 10,
+  "deadline": {
+    "deadline_s": 2.5,
+    "attempts": [
+      {
+        "at_s": 4.4,
+        "status": 429,
+        "error": "threads_exceeded",
+        "retry_after": "1",
+        "decision": "wait 1.0 s"
+      },
+      {
+        "at_s": 5.4,
+        "status": 429,
+        "error": "threads_exceeded",
+        "retry_after": "1",
+        "decision": "wait 1.0 s"
+      },
+      {
+        "at_s": 6.4,
+        "status": 429,
+        "error": "threads_exceeded",
+        "retry_after": "1",
+        "decision": "give up: deadline"
+      }
+    ],
+    "got_session": false
+  },
+  "freed_at_s": 10,
+  "extra": {
+    "attempts": [
+      {
+        "at_s": 6.5,
+        "status": 429,
+        "error": "threads_exceeded",
+        "retry_after": "1",
+        "decision": "wait 1.0 s"
+      },
+      {
+        "at_s": 7.5,
+        "status": 429,
+        "error": "threads_exceeded",
+        "retry_after": "1",
+        "decision": "wait 1.0 s"
+      },
+      {
+        "at_s": 8.5,
+        "status": 429,
+        "error": "threads_exceeded",
+        "retry_after": "1",
+        "decision": "wait 1.0 s"
+      },
+      {
+        "at_s": 9.6,
+        "status": 429,
+        "error": "threads_exceeded",
+        "retry_after": "1",
+        "decision": "wait 1.0 s"
+      },
+      {
+        "at_s": 10.8,
+        "status": 200,
+        "error": null,
+        "retry_after": null
+      }
+    ],
+    "got_session": true
+  },
+  "bad_option": {
+    "session_id": null,
+    "attempts": [
+      {
+        "at_s": 11.3,
+        "status": 400,
+        "error": "invalid_memory",
+        "retry_after": null,
+        "decision": "give up: not retryable"
+      }
+    ]
+  },
+  "bad_key": {
+    "session_id": null,
+    "attempts": [
+      {
+        "at_s": 11.3,
+        "status": 401,
+        "error": "invalid_api_key",
+        "retry_after": null,
+        "decision": "give up: not retryable"
+      }
+    ]
+  },
+  "threads_left": 0,
+  "measured_at": "2026-11-30"
+}
