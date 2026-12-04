@@ -10,6 +10,7 @@
 // session for every tool call, or send calls with no session at all, and must still find the
 // browser they launched. Every session of a key shares that key's browser; a key unused for
 // MCP_IDLE_MS has its browser closed (stops billing). Sessions stay bound to the key that opened them.
+// Tool calls are counted per user and sent to main each minute (no arguments or URLs).
 //   env: PORT (8410), HOST (127.0.0.1), CDPFLEET_API_URL, MCP_SERVICE_TOKEN, MCP_IDLE_MS, MCP_MAX_PER_KEY
 import http from 'node:http';
 import crypto from 'node:crypto';
@@ -66,8 +67,44 @@ async function keyIsValid(key) {
   if (c && Date.now() - c.at < 60000) return c.ok;
   const r = await fetch(`${API}/v1/me`, { headers: { 'x-api-key': key }, signal: AbortSignal.timeout(10000) }).catch(() => null);
   const ok = r?.status === 200;
-  checked.set(h, { ok, at: Date.now() });
+  const userId = ok ? (await r.json().catch(() => null))?.user?.id || null : null;
+  checked.set(h, { ok, userId, at: Date.now() });
   return ok;
+}
+const userOfKey = (key) => checked.get(sha(key))?.userId || null;
+
+// Tool calls per (UTC day, user, tool), sent to main every minute as deltas (POST /internal/v1/mcp/stats, the
+// service token): counts, errors by code and a latency histogram. No arguments or URLs.
+const LE = [100, 250, 500, 1000, 2500, 5000, 10000, 30000];
+const MAX_STAT_ROWS = 5000;
+const stats = new Map();
+function addRow(row) {
+  const k = `${row.day}|${row.user_id}|${row.tool}`;
+  const s = stats.get(k);
+  if (!s) { if (stats.size < MAX_STAT_ROWS) stats.set(k, row); return; }
+  s.calls += row.calls; s.ok += row.ok; s.latency_ms_sum += row.latency_ms_sum; s.latency_ms_max = Math.max(s.latency_ms_max, row.latency_ms_max);
+  for (const [c, n] of Object.entries(row.errors)) s.errors[c] = (s.errors[c] || 0) + n;
+  for (const [b, n] of Object.entries(row.latency_le)) s.latency_le[b] = (s.latency_le[b] || 0) + n;
+}
+function countCall(userId, { tool, ok, code, ms }) {
+  if (!userId) return;
+  const latency = {};
+  for (const b of LE) if (ms <= b) latency[b] = 1;
+  latency.inf = 1;
+  addRow({ day: new Date().toISOString().slice(0, 10), user_id: userId, tool, calls: 1, ok: ok ? 1 : 0, errors: ok ? {} : { [code]: 1 },
+    latency_le: latency, latency_ms_sum: ms, latency_ms_max: ms });
+}
+async function flushStats() {
+  if (!stats.size || !SERVICE_TOKEN) return;
+  const rows = [...stats.values()];
+  stats.clear();
+  const r = await fetch(`${API}/internal/v1/mcp/stats`, {
+    method: 'POST', headers: { authorization: `Bearer ${SERVICE_TOKEN}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ rows }), signal: AbortSignal.timeout(10000),
+  }).catch(() => null);
+  if (r?.ok) return;
+  if (r?.status === 400) { log('mcp stats rejected', { rows: rows.length, error: (await r.json().catch(() => ({}))).error }); return; }
+  for (const row of rows) addRow(row); // main unreachable: keep them for the next try (bounded)
 }
 
 function readJson(req) {
@@ -122,12 +159,14 @@ const server = http.createServer(async (req, res) => {
     if (!key) return unauthorized('Connect with OAuth (Claude, ChatGPT, Gemini: just add https://cdpfleet.com/mcp), or send "Authorization: Bearer <API key>".');
     let apiKey = key;
     let keyHash = sha(key);
+    let userId = null;
     const oauth = key.startsWith('cdpfo_');
     if (oauth) {
       const info = await tokenInfo(key);
       if (!info.active) return unauthorized('The access token is invalid, expired or revoked.', true);
       apiKey = info.key;
       keyHash = `grant:${info.grant_id}`; // refreshed tokens keep the same sessions and browser
+      userId = info.user_id || null;
     }
     const body = req.method === 'POST' ? await readJson(req) : undefined;
     const sid = req.headers['mcp-session-id'];
@@ -142,10 +181,12 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method !== 'POST') return rpcError(res, 405, 'POST JSON-RPC requests to this endpoint.');
     if (!oauth && !(await keyIsValid(key))) return unauthorized('Invalid or revoked cdpfleet API key.', true);
+    if (!oauth) userId = userOfKey(key);
+    const onToolCall = (call) => countCall(userId, call);
 
     // No session and not an initialize: serve it statelessly, with the key's browser.
     if (!isInitializeRequest(body)) {
-      const tools = createServer({ state: browserOf(apiKey, keyHash) });
+      const tools = createServer({ state: browserOf(apiKey, keyHash), onToolCall });
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       await tools.server.connect(transport);
       res.on('close', () => { transport.close?.().catch(() => {}); });
@@ -156,7 +197,7 @@ const server = http.createServer(async (req, res) => {
     const mine = [...sessions.entries()].filter(([, s]) => s.keyHash === keyHash).sort((a, b) => a[1].lastUsed - b[1].lastUsed);
     while (mine.length >= MAX_PER_KEY) await end(mine.shift()[0], 'too many sessions for this key');
 
-    const tools = createServer({ state: browserOf(apiKey, keyHash) });
+    const tools = createServer({ state: browserOf(apiKey, keyHash), onToolCall });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => crypto.randomUUID(),
       onsessioninitialized: (id) => {
@@ -173,6 +214,8 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
+setInterval(() => { flushStats().catch(() => {}); }, 60000).unref();
+
 setInterval(() => {
   for (const [id, s] of sessions) if (Date.now() - s.lastUsed > IDLE_MS) end(id, 'idle');
   for (const [h, b] of browsers) if (Date.now() - b.lastUsed > IDLE_MS) closeBrowser(h, 'idle');
@@ -182,6 +225,7 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
   process.on(sig, async () => {
     await Promise.all([...sessions.keys()].map((id) => end(id, 'server stopping')));
     await Promise.all([...browsers.keys()].map((h) => closeBrowser(h, 'server stopping')));
+    await flushStats().catch(() => {});
     process.exit(0);
   });
 }

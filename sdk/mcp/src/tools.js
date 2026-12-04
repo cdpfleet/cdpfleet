@@ -47,7 +47,18 @@ export function createState({ apiKey, defaultProxy } = {}) {
 }
 
 // → { server, close, state }: close() ends the open browser session (stops billing).
-export function createServer({ apiKey, defaultProxy, state = createState({ apiKey, defaultProxy }) } = {}) {
+// The error code an MCP error result carries, for metrics: "cdpfleet: 429 threads_exceeded" → threads_exceeded.
+export function errorCode(result) {
+  const t = String(result?.content?.[0]?.text || '');
+  const m = /\b[45]\d\d ([a-z]+(?:_[a-z]+)+)\b/.exec(t);
+  if (m) return m[1];
+  if (/^No browser/.test(t)) return 'no_browser';
+  if (/timeout|timed out/i.test(t)) return 'timeout';
+  return 'error';
+}
+
+// onToolCall({ tool, ok, code, ms }): called after every tool call (the hosted server counts them per user).
+export function createServer({ apiKey, defaultProxy, state = createState({ apiKey, defaultProxy }), onToolCall } = {}) {
   const { fleet } = state;
 
   const text = (t) => ({ content: [{ type: 'text', text: t }] });
@@ -93,6 +104,20 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }
 
   const server = new McpServer({ name: 'cdpfleet', version: '0.2.0' });
+  if (onToolCall) {
+    const register = server.registerTool.bind(server);
+    server.registerTool = (name, def, handler) => register(name, def, async (args, extra) => {
+      const t0 = Date.now();
+      let result;
+      try {
+        result = await handler(args, extra);
+        return result;
+      } finally {
+        const ok = Boolean(result) && !result.isError;
+        try { onToolCall({ tool: name, ok, code: ok ? null : errorCode(result), ms: Date.now() - t0 }); } catch { /* metrics never break a tool */ }
+      }
+    });
+  }
 
   server.registerTool('launch_browser', {
     description: 'Start a real remote browser on cdpfleet and open a page. Pick the browser the site should see. Headful by default (2 threads; less detectable). Proxy: your own proxy URL, or cdpfleet residential (default; billed per GB from your balance), optionally by country.',

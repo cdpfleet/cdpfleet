@@ -1,0 +1,115 @@
+{
+  "profile_name_prefix": "case94-",
+  "engine": "chrome",
+  "baseline": {
+    "version": 1,
+    "bytes": 36647,
+    "last_error": null,
+    "save_s": 2.1
+  },
+  "ends": [
+    {
+      "end": "close",
+      "how": "browser.close()",
+      "found_at_start": {
+        "cookie": "base",
+        "local": "base"
+      },
+      "expected_at_start": "base",
+      "saved": {
+        "version": 2,
+        "bytes": 43866,
+        "last_error": null,
+        "save_s": 2.1
+      },
+      "end_reason": "client_closed",
+      "came_back": {
+        "cookie": "close",
+        "local": "close"
+      }
+    },
+    {
+      "end": "idle",
+      "how": "inactivity_timeout 20 s",
+      "found_at_start": {
+        "cookie": "close",
+        "local": "close"
+      },
+      "expected_at_start": "close",
+      "saved": {
+        "version": 3,
+        "bytes": 49544,
+        "last_error": null,
+        "save_s": 22.5
+      },
+      "end_reason": "inactivity_timeout",
+      "came_back": {
+        "cookie": "idle",
+        "local": "idle"
+      }
+    },
+    {
+      "end": "kill",
+      "how": "DELETE /v1/me/threads/{id}",
+      "found_at_start": {
+        "cookie": "idle",
+        "local": "idle"
+      },
+      "expected_at_start": "idle",
+      "kill_status": 200,
+      "saved": {
+        "version": 4,
+        "bytes": 53519,
+        "last_error": null,
+        "save_s": 2.2
+      },
+      "end_reason": "killed_user",
+      "came_back": {
+        "cookie": "kill",
+        "local": "kill"
+      }
+    },
+    {
+      "end": "crash_now",
+      "how": "browser crash right after the write",
+      "found_at_start": {
+        "cookie": "kill",
+        "local": "kill"
+      },
+      "expected_at_start": "kill",
+      "saved": {
+        "version": 5,
+        "bytes": 55724,
+        "last_error": null,
+        "save_s": 2.4
+      },
+      "end_reason": "local_browser_closed",
+      "came_back": {
+        "cookie": "crash_now",
+        "local": "kill"
+      }
+    },
+    {
+      "end": "crash_after_35s",
+      "how": "browser crash 35 s after the write",
+      "found_at_start": {
+        "cookie": "crash_now",
+        "local": "kill"
+      },
+      "expected_at_start": "crash_now",
+      "saved": {
+        "version": 6,
+        "bytes": 48998,
+        "last_error": null,
+        "save_s": 37.6
+      },
+      "end_reason": "local_browser_closed",
+      "came_back": {
+        "cookie": "crash_after_35s",
+        "local": "crash_after_35s"
+      }
+    }
+  ],
+  "node_crash": "not reproduced",
+  "deleted": true
+}

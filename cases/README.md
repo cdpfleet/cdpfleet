@@ -4,6 +4,7 @@ Hard, real browser-automation problems solved end to end — what we tried, whic
 
 | # | Case | Difficulty | Browsers |
 |---|---|---|---|
+| #94 | [What happens to your profile when a session ends badly: timeouts, kills and browser crashes](94-profile-after-a-bad-end) | Easy | Google Chrome |
 | #93 | [Retrying a browser API the right way: 429 vs 503 and Retry-After](93-retry-429-vs-503) | Easy | Chromium |
 | #92 | [When the fleet is full: 503 capacity_full and Retry-After, vs your own 429 thread cap](92-shared-capacity-full) | Easy | Chromium |
 | #91 | [Read a page from an AI assistant in one call: MCP Functions vs driving a browser](91-mcp-functions-vs-browser) | Easy | Chromium |
