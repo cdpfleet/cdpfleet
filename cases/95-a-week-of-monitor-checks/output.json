@@ -1,0 +1,148 @@
+{
+  "week": {
+    "monitors": [
+      {
+        "url": "https://github.com/microsoft/playwright/releases",
+        "selector": "a.Link--primary",
+        "every": "1h",
+        "created_at": "2026-12-01T02:04:57.274Z",
+        "hours_watched": 119.4,
+        "checks": 122,
+        "changes": 1,
+        "changes_listed": 1,
+        "changes_per_day": {
+          "2026-12-01": 1
+        },
+        "last_status": "unchanged",
+        "last_error": null,
+        "first_change": {
+          "at": "2026-12-01T20:05:49.209Z",
+          "added": "v1.65.2"
+        },
+        "last_change": {
+          "at": "2026-12-01T20:05:49.209Z",
+          "added": "v1.65.2"
+        }
+      },
+      {
+        "url": "https://en.wikipedia.org/wiki/Portal:Current_events",
+        "selector": ".current-events",
+        "every": "1h",
+        "created_at": "2026-12-01T02:04:51.019Z",
+        "hours_watched": 119.5,
+        "checks": 123,
+        "changes": 53,
+        "changes_listed": 53,
+        "changes_per_day": {
+          "2026-12-01": 7,
+          "2026-12-02": 13,
+          "2026-12-03": 12,
+          "2026-12-04": 13,
+          "2026-12-05": 7,
+          "2026-12-06": 1
+        },
+        "last_status": "changed",
+        "last_error": null,
+        "first_change": {
+          "at": "2026-12-01T03:05:20.372Z",
+          "added": "Politics and elections | 2026 Victorian state election | The Victorian Greens are projected to form the opposition in th"
+        },
+        "last_change": {
+          "at": "2026-12-06T01:36:56.544Z",
+          "added": "December 6, 2026 (Sunday)"
+        }
+      },
+      {
+        "url": "https://api.frankfurter.dev/v1/latest?base=EUR&symbols=USD,GBP,JPY,CHF",
+        "selector": null,
+        "every": "1h",
+        "created_at": "2026-12-01T02:04:44.694Z",
+        "hours_watched": 119.3,
+        "checks": 123,
+        "changes": 4,
+        "changes_listed": 4,
+        "changes_per_day": {
+          "2026-12-01": 1,
+          "2026-12-02": 1,
+          "2026-12-03": 1,
+          "2026-12-04": 1
+        },
+        "last_status": "unchanged",
+        "last_error": null,
+        "first_change": {
+          "at": "2026-12-01T15:05:14.040Z",
+          "added": "{\"amount\":1.0,\"base\":\"EUR\",\"date\":\"2026-12-01\",\"rates\":{\"CHF\":0.9193,\"GBP\":0.83543,\"JPY\":174.37,\"USD\":1.0907}}"
+        },
+        "last_change": {
+          "at": "2026-12-04T15:21:41.330Z",
+          "added": "{\"amount\":1.0,\"base\":\"EUR\",\"date\":\"2026-12-04\",\"rates\":{\"CHF\":0.9223,\"GBP\":0.83413,\"JPY\":173.95,\"USD\":1.0801}}"
+        }
+      },
+      {
+        "url": "https://api.coinbase.com/v2/prices/BTC-USD/spot",
+        "selector": null,
+        "every": "1h",
+        "created_at": "2026-12-01T02:04:36.355Z",
+        "hours_watched": 119.5,
+        "checks": 123,
+        "changes": 111,
+        "changes_listed": 111,
+        "changes_per_day": {
+          "2026-12-01": 19,
+          "2026-12-02": 23,
+          "2026-12-03": 19,
+          "2026-12-04": 24,
+          "2026-12-05": 24,
+          "2026-12-06": 2
+        },
+        "last_status": "changed",
+        "last_error": null,
+        "first_change": {
+          "at": "2026-12-01T03:04:54.052Z",
+          "added": "{\"data\":{\"amount\":\"60230.16\",\"base\":\"BTC\",\"currency\":\"USD\"}}"
+        },
+        "last_change": {
+          "at": "2026-12-06T01:32:05.103Z",
+          "added": "{\"data\":{\"amount\":\"43603.235\",\"base\":\"BTC\",\"currency\":\"USD\"}}"
+        }
+      }
+    ],
+    "billing": {
+      "from": "2026-12-01T02:04:36.355Z",
+      "scrape_sessions": 464,
+      "end_reasons": {
+        "function_ok": 429,
+        "function_timeout": 13,
+        "function_error": 22
+      },
+      "thread_seconds": 3942,
+      "thread_seconds_per_check": 8.5
+    }
+  },
+  "live": {
+    "create_status": 201,
+    "runs": [
+      {
+        "n": 1,
+        "run_status": 202,
+        "status": "baseline",
+        "error": null,
+        "seconds": 3.2
+      },
+      {
+        "n": 2,
+        "run_status": 202,
+        "status": "changed",
+        "error": null,
+        "seconds": 3.2
+      }
+    ],
+    "changes": 1,
+    "change_added": "{\"data\":{\"amount\":\"00000.000\",\"base\":\"BTC\",\"currency\":\"USD\"}}",
+    "deleted": {
+      "status": 200,
+      "get_after": 404
+    }
+  },
+  "measured_at": "2026-12-06"
+}

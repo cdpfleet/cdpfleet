@@ -4,6 +4,7 @@ Hard, real browser-automation problems solved end to end — what we tried, whic
 
 | # | Case | Difficulty | Browsers |
 |---|---|---|---|
+| #95 | [A week of hourly checks: what four monitors actually caught, what they missed, and what it cost](95-a-week-of-monitor-checks) | Easy | Camoufox |
 | #94 | [What happens to your profile when a session ends badly: timeouts, kills and browser crashes](94-profile-after-a-bad-end) | Easy | Google Chrome |
 | #93 | [Retrying a browser API the right way: 429 vs 503 and Retry-After](93-retry-429-vs-503) | Easy | Chromium |
 | #92 | [When the fleet is full: 503 capacity_full and Retry-After, vs your own 429 thread cap](92-shared-capacity-full) | Easy | Chromium |
