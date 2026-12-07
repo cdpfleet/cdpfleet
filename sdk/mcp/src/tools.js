@@ -3,7 +3,8 @@
 // some clients (ChatGPT) open a new MCP session for every tool call. The stdio server
 // (src/server.js, `npx cdpfleet-mcp`) has one state of its own. A state holds one browser per name
 // (operator, 2026-11-18): "default" unless a tool is given `browser_name`, so two agents on one key can
-// each drive their own browser. Functions (scrape, screenshot_url, map_site, jobs) need no browser.
+// each drive their own browser. Functions (scrape, screenshot_url, pdf_url, geo_compare, raw_page, map_site), jobs
+// (batch, crawl, watch, warmup) and monitors need no browser.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { chromium, firefox, webkit } from 'playwright-core';
 import { z } from 'zod';
@@ -12,6 +13,7 @@ import { Cdpfleet } from 'cdpfleet';
 const BROWSERS = ['chrome', 'edge', 'brave', 'opera', 'whale', 'yandex', 'chromium', 'patchright', 'camoufox', 'firefox', 'webkit'];
 const TYPE = { camoufox: firefox, firefox, webkit };
 const MAX_TEXT = 25000;
+const MAX_PDF_BYTES = 10e6; // larger PDFs are fetched from the API directly
 const DEFAULT = 'default';
 const MAX_BROWSERS = 5; // named browsers per key; each also counts against the plan's threads
 
@@ -103,7 +105,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     throw new Error('Give a selector, or a role (and name).');
   }
 
-  const server = new McpServer({ name: 'cdpfleet', version: '0.2.0' });
+  const server = new McpServer({ name: 'cdpfleet', version: '0.3.0' });
   if (onToolCall) {
     const register = server.registerTool.bind(server);
     server.registerTool = (name, def, handler) => register(name, def, async (args, extra) => {
@@ -278,16 +280,23 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       return text(JSON.stringify({ usage, live_sessions: threads.threads?.length ?? 0, residential_balance_usd: Math.round(usd * 100) / 100, residential_gb_at: gbAt }, null, 2));
     }));
 
-  // Functions (cdpfleet.com/docs/functions): a page in one HTTP call, no browser to drive; billed as a short session.
-  async function fn(path, body, { binary = false } = {}) {
-    const res = await fetch(`${fleet.apiUrl}${path}`, { method: 'POST', headers: fleet.headers(true), body: JSON.stringify(body), signal: AbortSignal.timeout(120000) });
+  // The public API (cdpfleet.com/docs/api): Functions, jobs and monitors. Errors read "<status> <code>: <message>",
+  // with a plan hint for Community keys.
+  async function api(method, path, body, { binary = false } = {}) {
+    const res = await fetch(`${fleet.apiUrl}${path}`, {
+      method, headers: fleet.headers(body !== undefined), body: body === undefined ? undefined : JSON.stringify(body), signal: AbortSignal.timeout(120000),
+    });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
       const hint = HINTS[j.error] && (await community()) ? ` ${HINTS[j.error]} See plans: ${UPGRADE_URL}` : '';
       throw new Error(`${res.status} ${j.error || 'error'}${j.message ? `: ${j.message}` : ''}${hint}`);
     }
-    return binary ? { data: Buffer.from(await res.arrayBuffer()), type: res.headers.get('content-type') || 'image/jpeg' } : res.json();
+    if (binary) return { data: Buffer.from(await res.arrayBuffer()), type: res.headers.get('content-type') || 'image/jpeg' };
+    const raw = await res.text();
+    return raw ? JSON.parse(raw) : {};
   }
+  // Functions (cdpfleet.com/docs/functions): a page in one HTTP call, no browser to drive; billed as a short session.
+  const fn = (path, body, opts) => api('POST', path, body, opts);
   const where = {
     country: z.string().optional().describe('Country the page is loaded from (ISO code like us or de, or random; default random)'),
     max_wait: z.number().int().min(1).max(60).optional().describe('Seconds to wait for the page (default 20)'),
@@ -335,23 +344,98 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     return text(clip(`${urls.length} URLs (sitemaps ${r.sources?.sitemap ?? 0}, links ${r.sources?.links ?? 0})\n${urls.map(line).join('\n')}`));
   }));
 
-  server.registerTool('start_job', {
-    description: 'Start a job over many pages (paid plans): "batch" scrapes a list of URLs, "crawl" follows a site\'s links from a start URL. It runs in the background; check it with job_status. Results are kept, and can be fetched page by page.',
+  server.registerTool('pdf_url', {
+    description: 'Any URL as a PDF in one call, with no browser to drive: the whole page as one long A4 or Letter page, optionally as seen from a chosen country.',
+    inputSchema: { url: z.string().url(), format: z.enum(['A4', 'Letter']).default('A4'), ...where },
+  }, tool(async ({ url, format, country, max_wait: maxWait }) => {
+    const pdf = await fn('/v1/functions/pdf', only({ url, format, country, max_wait: maxWait }), { binary: true });
+    if (pdf.data.length > MAX_PDF_BYTES) throw new Error(`The PDF is ${Math.round(pdf.data.length / 1e6)} MB, too large to return here (limit ${MAX_PDF_BYTES / 1e6} MB). Fetch it with POST https://cdpfleet.com/v1/functions/pdf instead.`);
+    return { content: [
+      { type: 'text', text: `PDF of ${url}: ${pdf.data.length} bytes (${format}).` },
+      { type: 'resource', resource: { uri: `cdpfleet://pdf/${encodeURIComponent(url)}`, mimeType: 'application/pdf', blob: pdf.data.toString('base64') } },
+    ] };
+  }));
+
+  server.registerTool('geo_compare', {
+    description: 'The same page from 2–5 countries at once: each country\'s screenshot and text, plus a diff of what changes against the first country (prices, languages, redirects, blocks).',
     inputSchema: {
-      type: z.enum(['batch', 'crawl']),
+      url: z.string().url(),
+      countries: z.array(z.string().length(2)).min(2).max(5).describe('Country codes; the first is the baseline the others are compared with'),
+      formats: z.array(z.enum(['screenshot', 'markdown', 'text', 'links', 'html'])).default(['screenshot', 'markdown']),
+      max_wait: where.max_wait,
+    },
+  }, tool(async ({ url, countries, formats, max_wait: maxWait }) => {
+    const r = await fn('/v1/functions/geo', only({ url, countries, formats, max_wait: maxWait }));
+    const content = [];
+    const parts = [];
+    for (const [cc, res] of Object.entries(r.results || {})) {
+      parts.push(`--- ${cc}: ${res.status ?? ''} ${res.url ?? ''}${res.partial ? ' (partial)' : ''}${res.error ? ` error: ${res.error}` : ''}`.trim());
+      for (const f of formats) if (f !== 'screenshot' && res[f] != null) parts.push(`${f}:\n${Array.isArray(res[f]) ? res[f].map(line).join('\n') : res[f]}`);
+      if (res.screenshot) content.push({ type: 'text', text: `screenshot ${cc}` }, { type: 'image', data: res.screenshot, mimeType: 'image/png' });
+    }
+    for (const [f, byCc] of Object.entries(r.diff || {})) for (const [cc, d] of Object.entries(byCc || {})) parts.push(`--- diff ${f} ${countries[0]} → ${cc} ---\n${d || '(no change)'}`);
+    return { content: [{ type: 'text', text: clip(parts.join('\n\n')) }, ...content] };
+  }));
+
+  server.registerTool('raw_page', {
+    description: 'A page\'s rendered HTML with its final URL, status and redirects, and optionally the XHR/fetch calls it made (with responses), its cookies and console output: for finding the API behind a page.',
+    inputSchema: {
+      url: z.string().url(),
+      include: z.array(z.enum(['html', 'requests', 'cookies', 'console'])).default(['html']),
+      ...where,
+    },
+  }, tool(async ({ url, include, country, max_wait: maxWait }) => {
+    const r = await fn('/v1/functions/rawpage', only({ url, include, country, max_wait: maxWait }));
+    const parts = [`${r.status ?? ''} ${r.url ?? url}${r.partial ? ' (partial: the page was still loading)' : ''}`.trim()];
+    if (r.redirects?.length) parts.push(`redirects:\n${r.redirects.map((x) => `${x.status} ${x.url}`).join('\n')}`);
+    if (r.requests) parts.push(`--- requests (${r.requests.length}) ---\n${r.requests.map((q) => `${q.method} ${q.status} ${q.url}${q.body ? `\n  ${String(q.body).slice(0, 1000)}${String(q.body).length > 1000 ? ' …' : ''}` : ''}`).join('\n')}`);
+    if (r.cookies) parts.push(`--- cookies (${r.cookies.length}) ---\n${r.cookies.map((c) => `${c.domain} ${c.name}=${String(c.value).slice(0, 80)}`).join('\n')}`);
+    if (r.console) parts.push(`--- console (${r.console.length}) ---\n${r.console.map((c) => `[${c.type}] ${c.text}`).join('\n')}`);
+    if (r.html != null) parts.push(`--- html ---\n${r.html}`);
+    return text(clip(parts.join('\n\n')));
+  }));
+
+  server.registerTool('start_job', {
+    description: 'Start a background job (paid plans): "batch" scrapes a list of URLs, "crawl" follows a site\'s links, "watch" stays on a page and records its XHR/fetch calls, WebSocket messages and changes to an element, "warmup" browses a site like a person to build up a profile. Check it with job_status; stop it with stop_job.',
+    inputSchema: {
+      type: z.enum(['batch', 'crawl', 'watch', 'warmup']),
       urls: z.array(z.string().url()).max(10000).optional().describe('batch: the URLs to scrape'),
-      url: z.string().url().optional().describe('crawl: the start URL'),
+      url: z.string().url().optional().describe('crawl: the start URL; watch: the page to watch; warmup: where to start'),
       max_depth: z.number().int().min(1).max(10).optional().describe('crawl: link depth (default 1)'),
       max_pages: z.number().int().min(1).max(100000).optional().describe('crawl: page limit (default 100)'),
-      formats: z.array(z.enum(['markdown', 'text', 'links', 'html'])).default(['markdown']),
-      concurrency: z.number().int().min(1).max(64).optional().describe('Pages at a time = threads the job holds (default 2)'),
+      formats: z.array(z.enum(['markdown', 'text', 'links', 'html'])).default(['markdown']).describe('batch and crawl: what to keep per page'),
+      concurrency: z.number().int().min(1).max(64).optional().describe('batch and crawl: pages at a time = threads the job holds (default 2)'),
+      duration: z.number().int().min(10).max(86400).optional().describe('watch and warmup: seconds to run (required here, so a job never runs unattended forever)'),
+      filter: z.object({
+        url: z.array(z.string()).optional().describe('URL patterns for network events, e.g. ["*api*"]'),
+        selector: z.string().optional().describe('The element whose changes count'),
+        types: z.array(z.enum(['xhr', 'fetch', 'ws', 'dom'])).optional(),
+      }).optional().describe('watch: what to record (default everything)'),
+      reload_every: z.number().int().min(10).optional().describe('watch: reload the page every so many seconds'),
+      sites: z.array(z.string().url()).max(20).optional().describe('warmup: more start pages to wander between'),
+      profile: z.string().optional().describe('warmup: the persistent profile to build up (created if missing)'),
+      proxy: z.string().optional().describe('warmup: best a sticky residential token or your own proxy; default the Community proxy'),
     },
-  }, tool(async ({ type, urls, url, max_depth: maxDepth, max_pages: maxPages, formats, concurrency }) => {
+  }, tool(async ({ type, urls, url, max_depth: maxDepth, max_pages: maxPages, formats, concurrency, duration, filter, reload_every: reloadEvery, sites, profile, proxy }) => {
     if (type === 'batch' && !urls?.length) throw new Error('batch needs urls.');
-    if (type === 'crawl' && !url) throw new Error('crawl needs url.');
-    const body = type === 'batch' ? only({ urls, formats, concurrency }) : only({ url, max_depth: maxDepth, max_pages: maxPages, formats, concurrency });
+    if (type !== 'batch' && !url) throw new Error(`${type} needs url.`);
+    if ((type === 'watch' || type === 'warmup') && !duration) throw new Error(`${type} needs duration (seconds), so it doesn't run until you stop it.`);
+    const body = {
+      batch: () => only({ urls, formats, concurrency }),
+      crawl: () => only({ url, max_depth: maxDepth, max_pages: maxPages, formats, concurrency }),
+      watch: () => only({ url, duration, filter, reload_every: reloadEvery }),
+      warmup: () => only({ url, sites, duration, profile, proxy }),
+    }[type]();
     const r = await fn(`/v1/functions/${type}`, body);
-    return text(`Started ${type} job ${r.job_id}. Check it with job_status (job_id "${r.job_id}"); results stay available after it ends.`);
+    return text(`Started ${type} job ${r.job_id}. Check it with job_status (job_id "${r.job_id}"); stop it early with stop_job. Results stay available after it ends.`);
+  }));
+
+  server.registerTool('stop_job', {
+    description: 'Stop a running job after the pages in flight; its results so far are kept.',
+    inputSchema: { job_id: z.string() },
+  }, tool(async ({ job_id: id }) => {
+    const r = await api('DELETE', `/v1/jobs/${encodeURIComponent(id)}`);
+    return text(`Job ${id}: ${r.status || 'stopping'}.`);
   }));
 
   server.registerTool('job_status', {
@@ -362,6 +446,67 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     let out = JSON.stringify(job, null, 2);
     if (results) out += `\n\n--- results from ${cursor} ---\n${JSON.stringify(await fleet.request('GET', `/v1/jobs/${encodeURIComponent(id)}/results?cursor=${cursor}`), null, 2)}`;
     return text(clip(out));
+  }));
+
+  // Monitors (cdpfleet.com/docs/monitors, paid plans): a page checked on a schedule, its changes kept as diffs.
+  const monitorLine = (m) => `${m.monitor_id}  ${m.url}  every ${m.schedule?.every || m.every || m.schedule?.cron || m.cron || '?'}  ${m.active === false ? 'paused' : 'active'}  last ${m.last_status || '-'}${m.last_error ? ` (${m.last_error})` : ''}  checks ${m.checks ?? 0}, changes ${m.changes ?? 0}`;
+
+  server.registerTool('create_monitor', {
+    description: 'Watch a page for changes on a schedule (paid plans): each check loads it in a real browser and compares it with last time; changes are kept as diffs (read them with get_monitor_changes) and can go to a webhook or email.',
+    inputSchema: {
+      url: z.string().url(),
+      every: z.string().optional().describe('"15m", "2h", "1d" or "1w" (shortest 15 min on shared plans, 5 on dedicated)'),
+      cron: z.string().optional().describe('Or a 5-field cron in UTC, e.g. "0 9 * * 1-5"'),
+      format: z.enum(['markdown', 'text', 'html']).default('markdown').describe('What is compared'),
+      selector: z.string().optional().describe('Compare only this element'),
+      remove: z.array(z.string()).max(20).optional().describe('Elements to drop first (ads, banners)'),
+      ignore: z.array(z.string()).max(20).optional().describe('Regular expressions removed before comparing (dates, counters)'),
+      country: where.country,
+      webhook_url: z.string().url().optional().describe('POST each change here (signed with your webhook secret)'),
+      email: z.boolean().default(false).describe('Also email each change to the account'),
+    },
+  }, tool(async ({ url, every, cron, format, selector, remove, ignore, country, webhook_url: hook, email }) => {
+    if (!every === !cron) throw new Error('Give either every or cron.');
+    const deliver = hook || email ? only({ webhook: hook ? { url: hook } : undefined, email: email || undefined }) : undefined;
+    const m = await api('POST', '/v1/monitors', only({ url, every, cron, format, selector, remove, ignore, country, deliver }));
+    return text(`Monitor created:\n${monitorLine(m)}\nThe first check stores a baseline; later checks report changes. Read them with get_monitor_changes (monitor_id "${m.monitor_id}").`);
+  }));
+
+  server.registerTool('list_monitors', {
+    description: 'Your monitors with their schedule, last result and counts of checks and changes.',
+    inputSchema: {},
+  }, tool(async () => {
+    const { monitors = [] } = await api('GET', '/v1/monitors');
+    return text(monitors.length ? `${monitors.length} monitor(s):\n${monitors.map(monitorLine).join('\n')}` : 'No monitors.');
+  }));
+
+  server.registerTool('get_monitor_changes', {
+    description: 'A monitor\'s changes, newest first, each with a short diff preview; pass change_id for one change\'s full diff, or cursor for older ones.',
+    inputSchema: {
+      monitor_id: z.string(),
+      change_id: z.string().optional(),
+      cursor: z.string().optional().describe('next_cursor from the previous page'),
+    },
+  }, tool(async ({ monitor_id: id, change_id: changeId, cursor }) => {
+    const base = `/v1/monitors/${encodeURIComponent(id)}`;
+    if (changeId) {
+      const c = await api('GET', `${base}/changes/${encodeURIComponent(changeId)}`);
+      return text(clip(`${c.at}: +${c.added} −${c.removed}\n${c.diff}${c.after_url ? `\n\nafter: ${c.after_url}` : ''}${c.before_url ? `\nbefore: ${c.before_url}` : ''}`));
+    }
+    const [m, page] = await Promise.all([api('GET', base), api('GET', `${base}/changes${cursor ? `?cursor=${encodeURIComponent(cursor)}` : ''}`)]);
+    const changes = page.changes || [];
+    const head = monitorLine(m);
+    if (!changes.length) return text(`${head}\nNo changes${cursor ? ' before that' : ' yet'}.`);
+    const body = changes.map((c) => `--- ${c.change_id} at ${c.at}: +${c.added} −${c.removed}\n${c.preview}`).join('\n\n');
+    return text(clip(`${head}\n\n${body}${page.next_cursor && changes.length >= 50 ? `\n\nOlder: cursor "${page.next_cursor}"` : ''}`));
+  }));
+
+  server.registerTool('delete_monitor', {
+    description: 'Delete a monitor and its history.',
+    inputSchema: { monitor_id: z.string() },
+  }, tool(async ({ monitor_id: id }) => {
+    await api('DELETE', `/v1/monitors/${encodeURIComponent(id)}`);
+    return text(`Monitor ${id} deleted.`);
   }));
 
   return { server, close: () => state.close(), state };

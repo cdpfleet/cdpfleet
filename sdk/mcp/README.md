@@ -27,6 +27,11 @@ Every browser tool takes an optional `browser_name` (default `default`), so seve
 browser on one key (up to 5; each counts against your plan's threads).
 
 No browser to drive (Functions): `scrape` (a page as Markdown, text, links or HTML, optionally from a country),
-`screenshot_url`, `map_site` (a site's URLs), and on paid plans `start_job` (batch or crawl) and `job_status`.
+`screenshot_url`, `pdf_url` (a page as a PDF), `geo_compare` (the same page from 2–5 countries, with a diff),
+`raw_page` (rendered HTML, redirects, and the page's XHR/fetch calls, cookies and console), `map_site` (a site's URLs).
+
+On paid plans: `start_job` (`batch`, `crawl`, `watch` — record a page's XHR/fetch, WebSocket and element changes —
+or `warmup` — browse a site like a person into a profile), `job_status` and `stop_job`; and monitors that check a page
+on a schedule and keep each change as a diff: `create_monitor`, `list_monitors`, `get_monitor_changes`, `delete_monitor`.
 
 Docs: https://cdpfleet.com/docs/mcp

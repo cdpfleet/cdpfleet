@@ -1,6 +1,6 @@
 {
   "name": "cdpfleet-mcp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "MCP server for cdpfleet: let Claude, Cursor or any MCP client drive real remote browsers — Chrome, Edge, Firefox, Camoufox and more — with residential proxies and live-view handoff.",
   "type": "module",
   "bin": {
@@ -9,7 +9,8 @@
   "files": [
     "src",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "engines": {
     "node": ">=18"
