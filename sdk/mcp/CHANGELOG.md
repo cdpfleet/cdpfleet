@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — 2026-12-12
+
+- AI browser agents (paid plans): `run_agent` runs browser-use, CUAWright, the OpenAI Agents SDK with Playwright MCP,
+  browser-control (Claude Code) or agent-browser on a task in a fresh browser, with your own LLM key saved on
+  cdpfleet, and waits up to `wait_s` for the answer, steps, tokens and cost; `agent_result` picks up a longer run.
+
 ## 0.3.0 — 2026-12-07
 
 - New tools for every remaining Function: `pdf_url`, `geo_compare`, `raw_page`.

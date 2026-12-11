@@ -4,7 +4,7 @@
 // (src/server.js, `npx cdpfleet-mcp`) has one state of its own. A state holds one browser per name
 // (operator, 2026-11-18): "default" unless a tool is given `browser_name`, so two agents on one key can
 // each drive their own browser. Functions (scrape, screenshot_url, pdf_url, geo_compare, raw_page, map_site), jobs
-// (batch, crawl, watch, warmup) and monitors need no browser.
+// (batch, crawl, watch, warmup), AI agent runs and monitors need no browser.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { chromium, firefox, webkit } from 'playwright-core';
 import { z } from 'zod';
@@ -30,7 +30,7 @@ const HINTS = {
   profiles_disabled: 'Persistent profiles (stay logged in across sessions) come with every paid plan.',
   keep_alive_requires_dedicated: 'keep_alive (reconnect to a running browser) comes with dedicated threads.',
   downloads_not_available: 'Kept downloads (files saved for 2 days) come with every paid plan.',
-  jobs_not_available: 'Jobs (batch, crawl and monitors over many pages) come with every paid plan.',
+  jobs_not_available: 'Jobs (batch, crawl, AI agents and monitors) come with every paid plan.',
 };
 
 // The browsers a client works with: { fleet, browsers: Map(name → { session, browser, page, name }) }.
@@ -105,7 +105,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     throw new Error('Give a selector, or a role (and name).');
   }
 
-  const server = new McpServer({ name: 'cdpfleet', version: '0.3.0' });
+  const server = new McpServer({ name: 'cdpfleet', version: '0.4.0' });
   if (onToolCall) {
     const register = server.registerTool.bind(server);
     server.registerTool = (name, def, handler) => register(name, def, async (args, extra) => {
@@ -447,6 +447,58 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     if (results) out += `\n\n--- results from ${cursor} ---\n${JSON.stringify(await fleet.request('GET', `/v1/jobs/${encodeURIComponent(id)}/results?cursor=${cursor}`), null, 2)}`;
     return text(clip(out));
   }));
+
+  // AI browser agents (cdpfleet.com/docs/functions/agent, paid plans): an open-source agent SDK does a task in plain
+  // words in a fresh browser of the caller's, with the caller's own LLM key saved on cdpfleet. The run is a job;
+  // run_agent waits for it up to wait_s, agent_result picks it up after that.
+  const AGENT_ENDED = ['done', 'failed', 'stopped', 'interrupted'];
+  async function agentOutcome(id, waitS) {
+    const until = Date.now() + waitS * 1000;
+    let job = await fleet.request('GET', `/v1/jobs/${encodeURIComponent(id)}`);
+    while (!AGENT_ENDED.includes(job.status) && Date.now() < until) {
+      await new Promise((r) => setTimeout(r, Math.min(3000, Math.max(0, until - Date.now()))));
+      job = await fleet.request('GET', `/v1/jobs/${encodeURIComponent(id)}`);
+    }
+    if (!AGENT_ENDED.includes(job.status)) return text(`Agent run ${id} is still ${job.status}. Call agent_result with job_id "${id}" to wait for its answer, or stop_job to stop it.`);
+    const r = job.results?.parts ? (await fleet.request('GET', `/v1/jobs/${encodeURIComponent(id)}/results?cursor=0`)).results?.[0] : null;
+    if (!r) {
+      const hint = /llm_key_missing/.test(job.error || '') ? ' Save your LLM key for the model\'s provider at https://cdpfleet.com/app#api-keys (AI model keys).' : '';
+      return fail(`Agent run ${id} ${job.status}${job.error ? `: ${job.error}` : ''}.${hint}`);
+    }
+    const u = r.usage || {};
+    const facts = [`status: ${r.status}`, r.steps != null && `steps: ${r.steps}`, r.duration_s != null && `duration: ${Math.round(r.duration_s)} s`,
+      u.input_tokens != null && `tokens: ${u.input_tokens} in, ${u.output_tokens ?? 0} out`, u.cost_usd != null && `LLM cost: $${Number(u.cost_usd).toFixed(4)}`,
+      `agent: ${r.sdk} ${r.sdk_version || ''}`.trim(), r.model && `model: ${r.model}`, r.session_id && `session: ${r.session_id} (its recording is in the dashboard, Sessions)`, r.error && `error: ${r.error}`].filter(Boolean);
+    const answer = typeof r.answer === 'string' ? r.answer : JSON.stringify(r.answer, null, 2);
+    return text(clip(`${answer ?? '(no answer)'}\n\n--- run ---\n${facts.join('\n')}${r.trace?.length ? `\n\n--- steps ---\n${r.trace.map((x, i) => `${i + 1}. ${typeof x === 'string' ? x : JSON.stringify(x)}`).join('\n')}` : ''}`));
+  }
+
+  server.registerTool('run_agent', {
+    description: 'Hand a task in plain words to an open-source AI browser agent that does it in a fresh real browser on cdpfleet (paid plans) and answers with the result, its steps, tokens and LLM cost. The model is called with your own LLM key, saved once in the cdpfleet dashboard (API keys → AI model keys). Waits up to wait_s for the answer; a longer run continues and agent_result picks it up.',
+    inputSchema: {
+      sdk: z.enum(['browser-use', 'cuawright', 'openai-agents-mcp', 'browser-control', 'agent-browser']).default('browser-use').describe('The agent. browser-control runs Claude models only; agent-browser stops after 5 minutes'),
+      model: z.string().regex(/^[a-z_]+\/\S+$/).describe('"<provider>/<model id>", the provider one you saved a key for: e.g. "openrouter/google/gemini-4-hydrogen", "anthropic/<model>", "openai/<model>"'),
+      task: z.string().min(1).max(4000).describe('What to do, in plain words; say what to return'),
+      url: z.string().url().describe('The start page'),
+      output_schema: z.record(z.any()).optional().describe('A JSON Schema the answer must match'),
+      max_steps: z.number().int().min(1).max(100).optional().describe('Most actions the agent may take (default 30)'),
+      timeout_s: z.number().int().min(30).max(1800).optional().describe('Longest the run may take, in seconds (default 300)'),
+      max_usd: z.number().positive().max(100).optional().describe('LLM budget for the run in US dollars; it stops there (default 1)'),
+      browser: z.enum(['chrome', 'edge', 'brave', 'chromium']).optional().describe('Default chrome'),
+      record: z.boolean().default(true).describe('Keep a video recording of the run'),
+      proxy: z.string().optional().describe('Proxy URL (http/https/socks5) or a cdpfleet-resi token for the browser; default none'),
+      wait_s: z.number().int().min(0).max(600).default(50).describe('Seconds to wait for the answer before returning the job id (runs often take 1–3 minutes; keep it under your client\'s tool timeout)'),
+    },
+  }, tool(async ({ sdk, model, task, url, output_schema: schema, max_steps: maxSteps, timeout_s: timeoutS, max_usd: maxUsd, browser, record, proxy, wait_s: waitS }) => {
+    const launch = only({ record: record || undefined, proxy });
+    const r = await fn('/v1/functions/agent', only({ sdk, model, task, url, output_schema: schema, max_steps: maxSteps, timeout_s: timeoutS, max_usd: maxUsd, browser, launch: Object.keys(launch).length ? launch : undefined }));
+    return agentOutcome(r.job_id, waitS);
+  }));
+
+  server.registerTool('agent_result', {
+    description: 'The answer of an AI agent run started with run_agent: waits up to wait_s for it to end, then returns the answer, its steps, tokens and LLM cost.',
+    inputSchema: { job_id: z.string(), wait_s: z.number().int().min(0).max(600).default(50) },
+  }, tool(async ({ job_id: id, wait_s: waitS }) => agentOutcome(id, waitS)));
 
   // Monitors (cdpfleet.com/docs/monitors, paid plans): a page checked on a schedule, its changes kept as diffs.
   const monitorLine = (m) => `${m.monitor_id}  ${m.url}  every ${m.schedule?.every || m.every || m.schedule?.cron || m.cron || '?'}  ${m.active === false ? 'paused' : 'active'}  last ${m.last_status || '-'}${m.last_error ? ` (${m.last_error})` : ''}  checks ${m.checks ?? 0}, changes ${m.changes ?? 0}`;

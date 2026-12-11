@@ -33,5 +33,8 @@ No browser to drive (Functions): `scrape` (a page as Markdown, text, links or HT
 On paid plans: `start_job` (`batch`, `crawl`, `watch` — record a page's XHR/fetch, WebSocket and element changes —
 or `warmup` — browse a site like a person into a profile), `job_status` and `stop_job`; and monitors that check a page
 on a schedule and keep each change as a diff: `create_monitor`, `list_monitors`, `get_monitor_changes`, `delete_monitor`.
+And AI browser agents: `run_agent` hands a task in plain words to browser-use, CUAWright, the OpenAI Agents SDK with
+Playwright MCP, browser-control (Claude Code) or agent-browser, which does it in a fresh browser of yours with your
+own LLM key (saved once in the dashboard: API keys → AI model keys); `agent_result` picks up a longer run's answer.
 
 Docs: https://cdpfleet.com/docs/mcp
