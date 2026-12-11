@@ -49,7 +49,7 @@ func main() {
 		log.Fatal(err)
 	}
 
-	// 2. Connect and drive it (Install fetches only the Playwright driver, once)
+	// 2. Connect and drive it (Install only checks the driver at PLAYWRIGHT_DRIVER_PATH; no browsers are downloaded)
 	opts := &playwright.RunOptions{SkipInstallBrowsers: true}
 	if err := playwright.Install(opts); err != nil {
 		log.Fatal(err)

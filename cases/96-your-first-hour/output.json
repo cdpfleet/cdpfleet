@@ -1,0 +1,29 @@
+{
+  "measured_at": "2026-12-11T02:04:06.181Z",
+  "language": "node",
+  "title": "Example Domain",
+  "screenshot": {
+    "status": 200,
+    "content_type": "image/png",
+    "bytes": 59142,
+    "png": true
+  },
+  "scrape": {
+    "status": 200,
+    "title": "All products",
+    "prices": 20,
+    "first_price": "£51.77",
+    "markdown_chars": 13091,
+    "links": 73
+  },
+  "timings": {
+    "launch_ms": 381,
+    "connect_ms": 138,
+    "goto_ms": 7730,
+    "close_ms": 3,
+    "first_page_ms": 8252,
+    "screenshot_ms": 4563,
+    "scrape_ms": 8590,
+    "total_ms": 21405
+  }
+}
