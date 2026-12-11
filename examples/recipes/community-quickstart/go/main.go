@@ -26,6 +26,7 @@ func main() {
 
 	// 1. Launch the browser
 	body := `{
+	  "proxy": "cdpfleet-plan-country-us-session-shop1-lifetime-30",
 	  "headless": "new"
 	}`
 	req, _ := http.NewRequest("POST", "https://starter.cdpfleet.com/chromium/session", strings.NewReader(body))

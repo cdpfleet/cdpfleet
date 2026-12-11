@@ -13,6 +13,7 @@ public class Example {
     // 1. Launch the browser
     String body = """
         {
+          "proxy": "cdpfleet-plan-country-us-session-shop1-lifetime-30",
           "headless": "new"
         }
         """;

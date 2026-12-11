@@ -11,6 +11,7 @@ res = requests.post(
     "https://starter.cdpfleet.com/chromium/session",
     headers={"x-api-key": KEY},
     json={
+        "proxy": "cdpfleet-plan-country-us-session-shop1-lifetime-30",
         "headless": "new",
     },
     timeout=60,

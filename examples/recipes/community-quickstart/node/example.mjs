@@ -9,6 +9,7 @@ const res = await fetch('https://starter.cdpfleet.com/chromium/session', {
   method: 'POST',
   headers: { 'x-api-key': KEY, 'content-type': 'application/json' },
   body: JSON.stringify({
+    proxy: 'cdpfleet-plan-country-us-session-shop1-lifetime-30',
     headless: 'new',
   }),
 });

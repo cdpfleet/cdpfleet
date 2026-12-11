@@ -12,6 +12,7 @@ using var http = new HttpClient();
 http.DefaultRequestHeaders.Add("x-api-key", key);
 var body = """
     {
+      "proxy": "cdpfleet-plan-country-us-session-shop1-lifetime-30",
       "headless": "new"
     }
     """;
