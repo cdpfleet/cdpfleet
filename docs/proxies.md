@@ -18,7 +18,6 @@ Use Tier 1 for the pages that matter and a cheaper tier for bulk traffic such as
 ```jsonc
 "proxy": "cdpfleet-resi"                                        // Tier 1: new residential IP per connection, any country
 "proxy": "cdpfleet-resi-country-us"                             // exits in the United States
-"proxy": "cdpfleet-resi-country-us-os-windows"                  // … from Windows devices
 "proxy": "cdpfleet-resi-country-de-session-cart1-lifetime-30"   // the same German IP for up to 30 minutes
 "proxy": "cdpfleet-resi-tier-4-country-us"                      // Tier 4 ($0.50/GB), US exits
 ```
@@ -38,11 +37,11 @@ Mix tiers in one session with `proxy_rules` — pages on Tier 1, CDN assets on T
 |---|---|---|
 | `-tier-N` | `1`–`4` | Price tier; Tier 1 if omitted |
 | `-country-XX` | ISO two-letter code | Exit country; any if omitted |
-| `-os-…` | `windows`, `android`, `ios`, `mac` | Device type behind the residential IP — **Tier 1 and 2 only** (a Tier 3/4 token with an OS returns `400 invalid_proxy`) |
 | `-session-ID` | 1–10 of `A-Z a-z 0-9 _` | Sticky: same IP for every connection; reuse the name later to keep it |
-| `-lifetime-MIN` | 1–1440, only with a session | How long the sticky IP is kept (default 30) |
+| `-lifetime-MIN` | 1–90, only with a session | How long the sticky IP is kept (default 30; longer values are capped at 90) |
 
 - Parts go in this order; otherwise `400 invalid_proxy` names the wrong part.
+- Device-OS targeting (`-os-…`) isn't available since 11 December 2026: tokens that still carry it keep working, and the part is ignored.
 - Use it as the whole `proxy` or as one rule's proxy in `proxy_rules` — not inside a list of proxies.
 - Empty balance → `402 proxy_balance_exhausted`. Metering runs about once a minute; a running session may go $0.50 past zero before it's ended.
 - Balance: `GET /v1/me/proxy-balance` ([Account API](account-api.md)).

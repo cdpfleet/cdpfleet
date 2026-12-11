@@ -51,6 +51,7 @@ IP addresses are replaced with placeholders (203.0.113.x); equal addresses stay 
 
 ## Takeaways
 
+- **Update, 11 December 2026:** measured on 2026-10-07 with the proxy as it was then. Since 11 December, device-OS targeting isn't available (an `-os-` part is accepted and ignored) and a sticky IP is kept at most 90 minutes; country and sticky sessions work as shown.
 - **The token is the whole proxy setup:** no account with a proxy vendor, no credentials in code, nothing to rotate — and the same token works in all five languages and in `proxy_rules`.
 - **Rotating means rotating:** three lookups gave three different IPs, in a different country each time when no country was set, and in Germany with `-country-de` — in all but one of our runs, where a geo-IP database placed one German exit elsewhere. Databases disagree about residential ranges; check the country with the service the site itself is likely to use.
 - **Sticky means sticky, across browsers:** both US sessions saw one IP each — and the same IP as each other. Reuse the name to keep an identity through a login in one browser and the work in the next.

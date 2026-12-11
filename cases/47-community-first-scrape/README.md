@@ -49,6 +49,7 @@ IP addresses are replaced with placeholders (203.0.113.x); equal addresses stay 
 
 ## Takeaways
 
+- **Update, 11 December 2026:** measured on 2026-10-15. Since 11 December the Community proxy rotates through residential exits anywhere in the world and doesn't take a country or keep a sticky IP: the `cdpfleet-plan` token steps below show how it behaved then. For a country or a sticky exit now, use your own proxy or the [cdpfleet residential proxy](https://cdpfleet.com/docs/proxies#residential).
 - **No proxy needed:** the launch without `proxy` went out through the plan's shared proxy and scraped the page as usual. Leave `proxy` out on Community, or send your own proxy or a [residential](https://cdpfleet.com/docs/proxies#residential) token when you need one.
 - **Country and sticky exits work on the free proxy:** the `cdpfleet-plan` token exited in Germany both times, from the same IP — a second browser that reuses the session name keeps the identity.
 - **The limits, from the API:** 2 threads (a headless browser takes 1, a headful one 2), 60 browser-minutes per thread a day, sessions of up to 15 minutes, 50 open pages and 2 GB per session (since 2026-10-29; 5 pages and 3 GB when first measured). The included proxy is shared by every Community user, so expect it to be slower at peak times.

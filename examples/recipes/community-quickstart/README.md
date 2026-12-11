@@ -1,6 +1,6 @@
-# Community plan: the included proxy, US and sticky
+# Community plan: the included proxy
 
-On the free [Community plan](https://cdpfleet.com/docs/pricing#community) the proxy is included: leave `proxy` out, or send a `cdpfleet-plan` token like this one for a US exit that stays the same for 30 minutes — also for later sessions that reuse the session name. The dashboard's Proxies → Community proxy tab builds these tokens. The included proxy is shared by all Community users, so it's slower at peak times. Headless here (1 of the plan's 2 threads; headful takes both). See [a first free scrape](https://cdpfleet.com/docs/cases/community-first-scrape).
+On the free [Community plan](https://cdpfleet.com/docs/pricing#community) the proxy is included: leave `proxy` out and every connection leaves through a residential IP somewhere in the world, a different one each time. Country choice and sticky sessions aren't available on it at the moment — for a fixed country or a sticky IP, use your own proxy or the cdpfleet residential proxy. Shared by all Community users, so slower at peak times.
 
 - [Node.js](node/example.mjs)
 - [Python](python/example.py)
