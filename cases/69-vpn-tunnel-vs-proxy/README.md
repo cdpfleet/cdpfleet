@@ -50,7 +50,6 @@ IP addresses are replaced with placeholders (203.0.113.x); equal addresses stay 
 
 ## Takeaways
 
-- **Update, 11 December 2026:** measured on 2026-10-24. Since 11 December, UDP isn't relayed through the cdpfleet residential proxy, so its tunnel rows can't be reproduced with a `cdpfleet-resi` token today (TCP still works). VPN Tunnel with your own SOCKS5 proxy that relays UDP (dedicated plans) still behaves as described.
 - **The tunnel changes what WebRTC shows, never adds a second IP.** On 2026-10-24, across five runs, headful Chrome on a plain residential proxy showed no public address at all (only an anonymous mDNS name, as in [case 54](https://cdpfleet.com/docs/cases/webrtc-ip-leak)); with `vpn_tunnel` on the same exit it showed exactly the exit IP, every time. No row in any run showed an address other than its exit.
 - **HTTP/3 only happens through the tunnel.** Without it, all four loads of cloudflare-quic.com used `h2` in every row of every run. With it, Chrome switched to `h3` from the third load and Camoufox from the second: the first load is announced over HTTP/2, and the browser moves to QUIC once it has seen the announcement.
 - **An exit that doesn't carry UDP looks like no tunnel at all.** In one of the five runs, Camoufox's tunnel row showed only an mDNS name and never used HTTP/3: that residential exit didn't pass UDP, so WebRTC and QUIC failed quietly, and HTTP kept working. The server's own IP is never used as a fallback. Keep the exit sticky and check WebRTC once if it matters.

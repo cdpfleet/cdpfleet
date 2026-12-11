@@ -38,7 +38,7 @@ Mix tiers in one session with `proxy_rules` — pages on Tier 1, CDN assets on T
 | `-tier-N` | `1`–`4` | Price tier; Tier 1 if omitted |
 | `-country-XX` | ISO two-letter code | Exit country; any if omitted |
 | `-session-ID` | 1–10 of `A-Z a-z 0-9 _` | Sticky: same IP for every connection; reuse the name later to keep it |
-| `-lifetime-MIN` | 1–90, only with a session | How long the sticky IP is kept (default 30; longer values are capped at 90) |
+| `-lifetime-MIN` | 1–90, only with a session | How long the sticky IP is kept (default 30; longer values are capped at 90; VPN Tunnel sessions keep up to 1440) |
 
 - Parts go in this order; otherwise `400 invalid_proxy` names the wrong part.
 - Device-OS targeting (`-os-…`) isn't available since 11 December 2026: tokens that still carry it keep working, and the part is ignored.
