@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0 — 2026-12-12
+
+- Checks across countries: `price_check` (a product's price from up to 5 countries, 50 on paid plans, cheapest
+  first), `access_check` (whether a page loads, is geo-blocked, challenged or rate limited per country),
+  `check_url` (where a link really leads: redirect chain, final domain, certificate, hosts it loads, password forms,
+  downloads, plain-language warnings) and `check_status` for a check that was still running.
+- Page tools: `structured_data`, `extract_tables`, `extract_media`, `find_hidden_api` read a page as data;
+  `compare_screens` (screen sizes, browsers, headless vs headful) and `browser_access` compare it; `seo_check`,
+  `cookie_check`, `tracker_check`, `page_health`, `security_headers`, `page_weight`, `broken_links` and `fonts_used`
+  audit it; `block_test` finds what can be blocked; `page_snapshot` saves it as MHTML; `linked_files` lists the documents
+  it links to; `page_tool_status` reads a run that was still going.
+- Private tabs (paid plans): a saved browser with its own profile that keeps cookies, logins, storage and the pages
+  you had open between uses, for any ongoing task. `list_private_tabs`, `save_private_tab`, `open_private_tab` (the
+  browser tools then drive it), `close_private_tab`, `share_private_tab` (a link capped in minutes, view or use),
+  `list_private_tab_shares`, `revoke_private_tab_share`, `delete_private_tab` (needs `confirm: true`).
+- Run history: `list_runs` and `get_run` read your tool runs of the last 7 days.
+- `launch_browser` with a `profile` now keeps what pages store (localStorage, IndexedDB) in that profile.
+
 ## 0.4.0 — 2026-12-12
 
 - AI browser agents (paid plans): `run_agent` runs browser-use, CUAWright, the OpenAI Agents SDK with Playwright MCP,

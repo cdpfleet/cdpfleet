@@ -3,7 +3,10 @@
 // some clients (ChatGPT) open a new MCP session for every tool call. The stdio server
 // (src/server.js, `npx cdpfleet-mcp`) has one state of its own. A state holds one browser per name
 // (operator, 2026-11-18): "default" unless a tool is given `browser_name`, so two agents on one key can
-// each drive their own browser. Functions (scrape, screenshot_url, pdf_url, geo_compare, raw_page, map_site), jobs
+// each drive their own browser. Functions (scrape, screenshot_url, pdf_url, geo_compare, raw_page, map_site), checks
+// (price_check, access_check, check_url), page tools (structured_data, extract_tables, extract_media,
+// find_hidden_api, linked_files, compare_screens, browser_access, seo_check, cookie_check, tracker_check, page_health,
+// security_headers, page_weight, block_test, broken_links, fonts_used, page_snapshot), jobs
 // (batch, crawl, watch, warmup), AI agent runs and monitors need no browser.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { chromium, firefox, webkit } from 'playwright-core';
@@ -36,6 +39,9 @@ const HINTS = {
 // The browsers a client works with: { fleet, browsers: Map(name → { session, browser, page, name }) }.
 export function createState({ apiKey, defaultProxy } = {}) {
   const state = { fleet: new Cdpfleet(apiKey ? { apiKey } : {}), defaultProxy, browsers: new Map(), plan: undefined, nudgedAt: 0 };
+  // Calls from here are listed as MCP's in the user's run history (cdpfleet.com: Toolbox → History).
+  const baseHeaders = state.fleet.headers.bind(state.fleet);
+  state.fleet.headers = (json) => ({ ...baseHeaders(json), 'x-cdpfleet-client': 'mcp' });
   // Ends one named browser, or all of them (stops billing).
   state.close = async (name) => {
     const names = name === undefined ? [...state.browsers.keys()] : [name];
@@ -105,7 +111,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     throw new Error('Give a selector, or a role (and name).');
   }
 
-  const server = new McpServer({ name: 'cdpfleet', version: '0.4.0' });
+  const server = new McpServer({ name: 'cdpfleet', version: '0.5.0' });
   if (onToolCall) {
     const register = server.registerTool.bind(server);
     server.registerTool = (name, def, handler) => register(name, def, async (args, extra) => {
@@ -140,7 +146,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     }
   }));
 
-  async function launch({ browser, headless, proxy, country, record, downloads, options, browser_name: name = DEFAULT }) {
+  async function launch({ browser, headless, proxy, country, record, downloads, options, browser_name: name = DEFAULT, tabId }) {
     if (state.browsers.has(name)) await state.close(name);
     else if (state.browsers.size >= MAX_BROWSERS) throw new Error(`At most ${MAX_BROWSERS} browsers at a time (open: ${[...state.browsers.keys()].join(', ')}). Close one with close_browser.`);
     let p = proxy || state.defaultProxy || 'cdpfleet-resi';
@@ -160,9 +166,11 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       }
     }
     const b = await session.connect(TYPE[browser] || chromium);
-    const context = await b.newContext({ viewport: headless ? { width: 1280, height: 800 } : null });
-    const page = await context.newPage();
-    state.browsers.set(name, { session, browser: b, page, name: browser });
+    // A persistent profile lives in the browser's default context: use it, so what the pages store is saved.
+    const persistent = Boolean(options?.profile) && b.contexts().length > 0;
+    const context = persistent ? b.contexts()[0] : await b.newContext({ viewport: headless ? { width: 1280, height: 800 } : null });
+    const page = (persistent && context.pages()[0]) || await context.newPage();
+    state.browsers.set(name, { session, browser: b, page, name: browser, ...(tabId ? { tabId } : {}) });
     const called = name === DEFAULT ? '' : ` as "${name}" (pass browser_name: "${name}" to the other tools)`;
     return text(`Launched ${browser} ${b.version()}${called} (${session.resourceClass}, ${session.weight} thread(s)), session ${session.id}. Proxy: ${p.startsWith('cdpfleet-resi') ? p : p.startsWith('cdpfleet-plan') ? 'the Community proxy' : 'your proxy'}. Use navigate next.${await nudge()}`);
   }
@@ -173,6 +181,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }, tool(async ({ url, browser_name: n }) => {
     const { page } = need(n);
     const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await remember(n);
     return text(`${res?.status() ?? ''} ${page.url()}\nTitle: ${await page.title()}`);
   }));
 
@@ -189,6 +198,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       const { page } = need(n);
       await locate(page, args).click({ timeout: 15000 });
       await page.waitForLoadState('domcontentloaded').catch(() => {});
+      await remember(n);
       return text(`Clicked. Now at ${page.url()}`);
     }));
 
@@ -199,7 +209,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     const { page } = need(n);
     const el = locate(page, args);
     await el.fill(value, { timeout: 15000 });
-    if (submit) await el.press('Enter');
+    if (submit) { await el.press('Enter'); await remember(n); }
     return text(submit ? `Typed and submitted. Now at ${page.url()}` : 'Typed.');
   }));
 
@@ -245,7 +255,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }));
 
   server.registerTool('close_browser', { description: 'End a browser session (stops billing). The video recording appears in the dashboard (Sessions) shortly after.', inputSchema: { ...named } },
-    tool(async ({ browser_name: n = DEFAULT }) => { const id = need(n).session.id; state.lastSessionId = id; state.lastClosedAt = Date.now(); await state.close(n); return text(`Session ${id} ended.${await nudge()}`); }));
+    tool(async ({ browser_name: n = DEFAULT }) => { const id = need(n).session.id; await remember(n); state.lastSessionId = id; state.lastClosedAt = Date.now(); await state.close(n); return text(`Session ${id} ended.${await nudge()}`); }));
 
   server.registerTool('downloads', {
     description: 'Files kept from a session launched with downloads: true — names, sizes and a private link per file (valid 15 minutes). Files appear about a second after close_browser (this tool waits for them); kept 2 days.',
@@ -377,6 +387,184 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     return { content: [{ type: 'text', text: clip(parts.join('\n\n')) }, ...content] };
   }));
 
+  // Price check and Access check (cdpfleet.com/docs/functions/checks): main loads the page from many countries at once.
+  const checkText = (v) => {
+    const s = v.summary || {};
+    const head = v.kind === 'price'
+      ? (Object.entries(s.by_currency || {}).map(([cur, x]) => `cheapest in ${cur}: ${x.cheapest}`).join('; ') || 'no price found yet')
+      : `accessible in ${s.accessible ?? 0} of ${s.checked ?? 0} countries`;
+    const rows = v.countries.map((cc) => {
+      const r = v.results[cc] || {};
+      if (r.state !== 'done') return `${cc}: ${r.state}`;
+      if (r.error && !r.http_status) return `${cc}: failed — ${r.error}${r.message ? ` (${r.message})` : ''}`;
+      const what = v.kind === 'price' ? (r.price ? `${r.price.amount} ${r.price.currency || ''} (from ${r.price.source})` : 'no price found') : `${r.verdict}${r.indicators?.length ? ` — ${r.indicators.join('; ')}` : ''}`;
+      return `${cc}: ${what} · HTTP ${r.http_status ?? '?'} · ${(r.duration_ms / 1000).toFixed(1)} s · ${r.final_url || ''}${r.title ? ` · "${r.title}"` : ''}${r.screenshot_url ? ` · screenshot ${r.screenshot_url}` : ''}`;
+    });
+    const more = v.status === 'done' ? '' : `\n\nStill running (${v.done}/${v.total}). Call check_status with check_id "${v.check_id}" for the rest.`;
+    return text(clip(`${v.kind === 'price' ? 'Price check' : 'Access check'} of ${v.url}: ${head}\n\n${rows.join('\n')}${more}`));
+  };
+  const checkInput = {
+    url: z.string().url(),
+    countries: z.array(z.string().length(2)).min(1).max(50).describe('Country codes, e.g. ["us","gb","de","jp"]; up to 5 on the free plan, 50 on paid plans'),
+    max_wait: z.number().int().min(1).max(60).optional().describe('Seconds each country may take to load the page (default 30)'),
+    wait_s: z.number().int().min(0).max(50).default(50).describe('Seconds to wait for the whole check before returning what is done so far'),
+  };
+  server.registerTool('price_check', {
+    description: 'The price a product page shows in each of several countries (up to 5 on the free plan, 50 on paid plans), each loaded in a real browser through an exit in that country: amount, currency, where on the page it came from, the final URL and a screenshot link — cheapest per currency first.',
+    inputSchema: { ...checkInput, selector: z.string().max(500).optional().describe('CSS selector of the price, if it isn\'t found from schema.org data or price tags') },
+  }, tool(async ({ url, countries, selector, max_wait: maxWait, wait_s: waitS }) => checkText(await fn('/v1/tools/price-check', only({ url, countries, selector, max_wait: maxWait, wait: waitS || undefined })).then((r) => (r.results ? r : api('GET', `/v1/tools/checks/${r.check_id}?wait=${waitS}`))))));
+  server.registerTool('access_check', {
+    description: 'Whether a page really opens in each of several countries (up to 5 on the free plan, 50 on paid plans), or answers with a block, a bot challenge, a CAPTCHA, a geo-block or an empty page: the verdict, what was seen, HTTP status, final URL, time and a screenshot link per country. It only looks; it never solves a challenge.',
+    inputSchema: checkInput,
+  }, tool(async ({ url, countries, max_wait: maxWait, wait_s: waitS }) => checkText(await fn('/v1/tools/access-check', only({ url, countries, max_wait: maxWait, wait: waitS || undefined })).then((r) => (r.results ? r : api('GET', `/v1/tools/checks/${r.check_id}?wait=${waitS}`))))));
+  server.registerTool('check_status', {
+    description: 'A price_check or access_check that was still running: waits up to wait_s for it to finish, then returns every country\'s result so far.',
+    inputSchema: { check_id: z.string().min(1).max(100), wait_s: z.number().int().min(0).max(50).default(50) },
+  }, tool(async ({ check_id: id, wait_s: waitS }) => checkText(await api('GET', `/v1/tools/checks/${encodeURIComponent(id)}?wait=${waitS}`))));
+
+  server.registerTool('check_url', {
+    description: 'Where a link really leads, without opening it on your machine: it opens once in a real browser on cdpfleet (nothing clicked) and returns every redirect, the final domain, its certificate and address, the hosts the page loads from, password forms and where they send, a screenshot link, and what looks off in plain words.',
+    inputSchema: { url: z.string().url(), country: z.string().length(2).optional().describe('Where the browser opens it from (default any)') },
+  }, tool(async ({ url, country }) => {
+    const r = await fn('/v1/tools/check-url', only({ url, country }));
+    const lines = [
+      r.flags?.length ? `What looks off:\n${r.flags.map((f) => `- [${f.level}] ${f.text}`).join('\n')}` : 'No warning signs found.',
+      `Path:\n${r.chain.map((c, i) => `${i + 1}. ${c.url}${c.status ? ` (${c.status})` : ''}${c.via && c.via !== 'final' ? ` ${c.via}` : ''}`).join('\n')}`,
+      `Final page: ${r.final_url} — "${r.title || ''}" — HTTP ${r.http_status} — domain ${r.final_domain} — address ${r.ip || 'unknown'}`,
+      r.tls ? `Certificate: ${r.tls.error && !r.tls.subject ? r.tls.error : `${r.tls.subject} by ${r.tls.issuer}, ${String(r.tls.valid_from).slice(0, 10)} → ${String(r.tls.valid_to).slice(0, 10)}, trusted: ${r.tls.trusted}`}` : 'Certificate: none (plain HTTP)',
+      `Password forms: ${r.password_forms?.length ? r.password_forms.map((p) => p.action || 'sent by script').join(', ') : 'none'}`,
+      `Hosts it loads from: ${(r.hosts || []).slice(0, 25).map((h) => `${h.host} (${h.type} ×${h.count})`).join(', ') || 'none'}`,
+      r.screenshot_url ? `Screenshot: ${r.screenshot_url}` : '',
+    ].filter(Boolean);
+    return text(clip(lines.join('\n\n')));
+  }));
+
+  // Page tools (cdpfleet.com/docs/functions/page-tools): main loads the page (once, or per country / browser / screen
+  // size) and answers with what it found. A run still going after wait_s is read with page_tool_status.
+  const runTool = async (tool, body, waitS = 55) => {
+    const r = await fn(`/v1/tools/${tool}`, only({ ...body, wait: waitS }));
+    return r.status === 'done' || !r.run_id ? r : api('GET', `/v1/tools/runs/${encodeURIComponent(r.run_id)}?wait=50`);
+  };
+  const stillRunning = (v) => (v.status === 'done' ? '' : `\n\nStill running (${v.done}/${v.total}). Call page_tool_status with run_id "${v.run_id}" for the rest.`);
+  const failedLine = (r) => `failed — ${r.error}${r.message ? ` (${r.message})` : ''}`;
+  const pageHead = (r) => `HTTP ${r.http_status ?? '?'} · ${r.final_url || ''}`;
+  const pageInput = { url: z.string().url(), ...where };
+  const csvRow = (row) => row.map((c) => (/[",\n]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(',');
+  const variantText = (v, k) => {
+    const x = v.results[k];
+    if (x.state !== 'done') return `${x.label}: ${x.state}`;
+    if (x.error) return `${x.label}: ${failedLine(x)}`;
+    if (v.tool === 'seo') {
+      if (k === 'robots') return `robots.txt: ${x.found ? `googlebot ${x.googlebot.allowed ? 'allowed' : `blocked (${x.googlebot.rule})`}` : 'none'}`;
+      return `${k}: ${pageHead(x)} · title "${x.tags.title || ''}" · canonical ${x.tags.canonical || 'none'} · lang ${x.tags.lang || 'none'} · robots ${x.tags.robots || 'none'} · hreflang ${x.tags.hreflang.length}\n  ${x.issues.map((i) => `[${i.level}] ${i.text}`).join('\n  ')}`;
+    }
+    if (v.tool === 'cookies') return `${k}: ${x.cookies.length} cookies (${x.third_party} third party)\n${x.cookies.map((c) => `  ${c.name} @ ${c.domain} — ${c.third_party ? 'third party' : 'first party'}${c.owner ? ` (${c.owner})` : ''}, ${c.session ? 'session' : `${c.days} days`}`).join('\n')}`;
+    return `${x.label}: ${x.verdict ? `${x.verdict}${x.indicators?.length ? ` — ${x.indicators.join('; ')}` : ''} · ` : ''}${x.http_status != null ? `HTTP ${x.http_status} · ` : ''}${x.screenshot_url ? `screenshot ${x.screenshot_url}` : ''}`;
+  };
+  const viewText = (v) => {
+    const r = v.result;
+    if (v.tool === 'media' && v.summary) return `${v.results.page?.final_url || ''} · ${v.summary.matched} of ${v.summary.total_found}\n${v.summary.items.map((x) => `${x.kind} ${x.width && x.height ? `${x.width}×${x.height}` : '?'} ${x.url || `inline SVG (${x.svg.length} chars)`}${x.alt ? ` — ${x.alt}` : ''}`).join('\n')}`;
+    if (!r) return `${v.order.map((k) => variantText(v, k)).join('\n')}${v.summary?.differs?.length ? `\nDiffers between countries: ${v.summary.differs.join(', ')}` : ''}${stillRunning(v)}`;
+    if (r.state !== 'done') return `Still loading.${stillRunning(v)}`;
+    if (r.error) return failedLine(r);
+    if (v.tool === 'structured-data') return `${pageHead(r)}\nTypes: ${r.types.join(', ') || 'none'}\n${r.warnings.map((w) => `- [${w.level}] ${w.text}`).join('\n')}\n\nJSON-LD:\n${JSON.stringify(r.json_ld.map((j) => j.data ?? j))}\n\nMicrodata:\n${JSON.stringify(r.microdata)}\n\nOpen Graph: ${JSON.stringify(r.opengraph)}`;
+    if (v.tool === 'tables') return `${pageHead(r)} · ${r.tables.length} tables\n\n${r.tables.slice(0, 5).map((t) => `## ${t.caption || `Table ${t.index + 1}`} (${t.row_count}×${t.column_count}, ${t.selector})\n${[t.columns, ...t.rows.slice(0, 60)].map(csvRow).join('\n')}${t.row_count > 60 ? `\n… ${t.row_count - 60} more rows (call the API with "format": "csv")` : ''}`).join('\n\n')}`;
+    if (v.tool === 'media') return `${pageHead(r)} · ${r.matched} of ${r.total_found}\n${r.items.map((i) => `${i.kind} ${i.width && i.height ? `${i.width}×${i.height}` : '?'} ${i.url || `inline SVG (${i.svg.length} chars)`}${i.alt ? ` — ${i.alt}` : ''}`).join('\n')}`;
+    if (v.tool === 'hidden-api') {
+      const found = r.found ? `Where "${r.find}" is:\n${r.found.map((h) => `- ${h.source === 'embedded' ? h.name : h.url} ${h.path} = ${JSON.stringify(h.value)}`).join('\n') || '- not found in any JSON'}\n\n` : '';
+      const first = r.requests.find((c) => c.json !== undefined)?.json ?? r.embedded[0]?.json ?? null;
+      return `${pageHead(r)}\n${found}JSON requests:\n${r.requests.filter((c) => c.is_json).map((c) => `- ${c.method} ${c.url} → ${c.status} (${c.bytes} bytes)`).join('\n') || '- none'}\n\nEmbedded:\n${r.embedded.map((e) => `- ${e.name} (${e.source}, ${e.bytes} bytes)`).join('\n') || '- none'}\n\nFirst JSON:\n${JSON.stringify(first).slice(0, 8000)}`;
+    }
+    if (v.tool === 'linked-files') return `${pageHead(r)} · ${r.files.length} files\n${r.files.map((x) => `- ${x.type} ${x.url}${x.text ? ` — ${x.text}` : ''}`).join('\n')}`;
+    if (v.tool === 'page-health') return `${pageHead(r)}\n${r.issues.map((x) => `- [${x.level}] ${x.text}`).join('\n')}\n\nConsole:\n${r.console.map((m) => `- ${m.type}: ${m.text}`).join('\n') || '- nothing'}\n\nFailed requests:\n${r.failed_requests.map((x) => `- ${x.host} ${x.type} ${x.status ?? 'no answer'} ×${x.count}`).join('\n') || '- none'}${r.mixed_content.length ? `\n\nMixed content:\n${r.mixed_content.map((x) => `- ${x.tag} ${x.url}`).join('\n')}` : ''}`;
+    if (v.tool === 'security-headers') return `Grade ${r.grade} · HTTP ${r.http_status} · ${r.final_url}\n${r.chain.length > 1 ? `Redirects: ${r.chain.map((c) => `${c.url} (${c.status ?? c.error})`).join(' → ')}\n` : ''}${r.items.map((x) => `- [${x.status}] ${x.name}: ${x.text}`).join('\n')}`;
+    if (v.tool === 'page-weight') return `${pageHead(r)} · ${r.transfer_bytes} bytes in ${r.requests} requests (without images/fonts/video: ${r.without_images_fonts_media}; third parties: ${r.third_party_bytes})\nBy type: ${Object.entries(r.by_type).map(([t, x]) => `${t} ${x.transfer_bytes}`).join(', ')}\nBy host: ${r.by_host.slice(0, 10).map((h) => `${h.host} ${h.transfer_bytes}`).join(', ')}\nBiggest: ${r.biggest.slice(0, 8).map((x) => `${x.url} (${x.transfer_bytes})`).join(', ')}\n1,000 views via residential proxy (USD): ${JSON.stringify(r.cost_per_1000_views_usd)}`;
+    if (v.tool === 'broken-links') return `${pageHead(r)} · ${r.broken} broken, ${r.redirected} redirected, ${r.checked}/${r.total} checked\n${r.links.filter((x) => x.error || x.status >= 400 || (x.final_url && x.final_url !== x.url)).map((x) => `- ${x.error || x.status} ${x.url}${x.final_url && x.final_url !== x.url ? ` → ${x.final_url}` : ''}${x.texts.length ? ` ("${x.texts[0]}")` : ''}`).join('\n') || '- no broken or redirected links'}`;
+    if (v.tool === 'fonts') return `${pageHead(r)}\n${r.families.map((f) => `- ${f.family}: ${f.faces.map((x) => `${x.weight} ${x.style}`).join(', ')}${f.loaded ? '' : ' (not loaded)'}`).join('\n') || '- system fonts only'}\nFiles: ${r.requests.map((x) => `${x.url} (${x.source}, ${x.transfer_bytes} bytes)`).join(', ') || 'none'}`;
+    if (v.tool === 'snapshot') return `${pageHead(r)}\nMHTML snapshot (${r.download_bytes || r.bytes} bytes, kept an hour): ${r.download_url}${r.screenshot_url ? `\nScreenshot: ${r.screenshot_url}` : ''}`;
+    if (v.tool === 'trackers') return `${pageHead(r)} · ${r.third_party_hosts} third-party hosts, ${r.third_party_cookies} third-party cookies\n${r.third_party.map((h) => `- ${h.host}: ${h.category}, ${h.requests} requests`).join('\n')}`;
+    return JSON.stringify(r).slice(0, MAX_TEXT);
+  };
+  const pageText = (v) => text(clip(viewText(v)));
+  server.registerTool('structured_data', {
+    description: 'A page\'s schema.org structured data (JSON-LD, microdata, RDFa) and Open Graph / Twitter tags, read in a real browser after JavaScript ran, with what Google\'s rich results require that is missing.',
+    inputSchema: pageInput,
+  }, tool(async ({ url, country, max_wait: maxWait }) => pageText(await runTool('structured-data', { url, country, max_wait: maxWait }))));
+  server.registerTool('extract_tables', {
+    description: 'Every HTML table on a page as CSV (rowspan/colspan filled in, header rows joined), biggest first, read in a real browser after JavaScript ran.',
+    inputSchema: pageInput,
+  }, tool(async ({ url, country, max_wait: maxWait }) => pageText(await runTool('tables', { url, country, max_wait: maxWait }))));
+  server.registerTool('extract_media', {
+    description: 'The images, SVGs, CSS background images and icons of a page, with their URLs and sizes where the page gives them.',
+    inputSchema: { ...pageInput, kinds: z.array(z.enum(['images', 'svg', 'css', 'icons'])).optional().describe('What to list (default all)'), min_width: z.number().int().min(0).optional(), min_height: z.number().int().min(0).optional() },
+  }, tool(async ({ url, country, max_wait: maxWait, kinds, min_width: minW, min_height: minH }) => pageText(await runTool('media', { url, country, max_wait: maxWait, kinds, min_width: minW, min_height: minH }))));
+  server.registerTool('find_hidden_api', {
+    description: 'The JSON behind a page: its XHR/fetch calls with their JSON responses, and app state it ships inside itself (__NEXT_DATA__, Nuxt, window.__INITIAL_STATE__…). Give `find` (a value seen on the page) to learn which response holds it and where.',
+    inputSchema: { ...pageInput, find: z.string().max(200).optional().describe('A value you see on the page, e.g. a price or a name') },
+  }, tool(async ({ url, country, max_wait: maxWait, find }) => pageText(await runTool('hidden-api', { url, country, max_wait: maxWait, find }))));
+  server.registerTool('compare_screens', {
+    description: 'Screenshots of one page side by side: at several screen sizes (mode "sizes": phone, tablet, laptop, desktop, 4k), in several browsers (mode "browsers", paid plans), or headless vs headful in one browser (mode "headless", paid plans). Returns a screenshot link per variant.',
+    inputSchema: {
+      url: z.string().url(), mode: z.enum(['sizes', 'browsers', 'headless']).default('sizes'),
+      sizes: z.array(z.string()).optional().describe('Presets: phone, phone-large, tablet, laptop, desktop, 4k'),
+      browsers: z.array(z.enum(BROWSERS)).optional().describe('2–8 browsers for mode "browsers"'),
+      browser: z.enum(BROWSERS).optional().describe('The browser for mode "headless" (default chrome)'),
+      full_page: z.boolean().optional(),
+    },
+  }, tool(async ({ url, mode, sizes, browsers, browser, full_page: fullPage }) => pageText(await runTool(mode === 'browsers' ? 'compare-browsers' : mode === 'headless' ? 'headless-headful' : 'compare-resolutions', { url, sizes, browsers, browser, full_page: fullPage }))));
+  server.registerTool('browser_access', {
+    description: 'Which browsers get a page and which get a bot challenge, a CAPTCHA, a block or an empty page: the page loaded in 2–8 fleet browsers at once (paid plans). It only looks — it never solves a challenge.',
+    inputSchema: { url: z.string().url(), browsers: z.array(z.enum(BROWSERS)).optional().describe('Default: chrome, edge, firefox, camoufox, webkit, patchright'), country: where.country },
+  }, tool(async ({ url, browsers, country }) => pageText(await runTool('browser-access', { url, browsers, country }))));
+  server.registerTool('seo_check', {
+    description: 'A page\'s SEO tags (title, description, canonical, robots, hreflang, headings, language) from each country given, with what to fix, which fields differ between countries, and whether robots.txt lets search engines crawl it.',
+    inputSchema: { url: z.string().url(), countries: z.array(z.string().length(2)).min(1).max(20).default(['us']).describe('Up to 5 on the free plan, 20 on paid plans') },
+  }, tool(async ({ url, countries }) => pageText(await runTool('seo', { url, countries }))));
+  server.registerTool('cookie_check', {
+    description: 'The cookies a page sets on a first visit (nothing clicked) from each country given — first or third party, what kind of company, how long they last — e.g. ["de","us"] to compare the EU and the US. Names only, never values.',
+    inputSchema: { url: z.string().url(), countries: z.array(z.string().length(2)).min(1).max(20).default(['de', 'us']) },
+  }, tool(async ({ url, countries }) => pageText(await runTool('cookies', { url, countries }))));
+  server.registerTool('tracker_check', {
+    description: 'Every third-party host a page loads, grouped by what it is (analytics, advertising, social, tag manager, consent, chat, A/B testing, error monitoring, bot protection, payments, video, fonts, CDN), with request counts.',
+    inputSchema: pageInput,
+  }, tool(async ({ url, country, max_wait: maxWait }) => pageText(await runTool('trackers', { url, country, max_wait: maxWait }))));
+  server.registerTool('linked_files', {
+    description: 'Every document a page links to (PDF, Word, Excel, PowerPoint, CSV, ZIP…), read in a real browser: file name, type, link text and URL.',
+    inputSchema: { ...pageInput, types: z.array(z.string()).optional().describe('Extensions to list, e.g. ["pdf"] (default: pdf, doc, docx, xls, xlsx, ppt, pptx, csv, zip)') },
+  }, tool(async ({ url, country, max_wait: maxWait, types }) => pageText(await runTool('linked-files', { url, country, max_wait: maxWait, types }))));
+  server.registerTool('page_health', {
+    description: 'What goes wrong while a page loads in a real browser: JavaScript errors, failed requests, broken images, insecure http:// resources on an https page and long redirect chains.',
+    inputSchema: pageInput,
+  }, tool(async ({ url, country, max_wait: maxWait }) => pageText(await runTool('page-health', { url, country, max_wait: maxWait }))));
+  server.registerTool('security_headers', {
+    description: 'A page\'s security headers graded A–F (HSTS, CSP, framing, nosniff, Referrer-Policy, Permissions-Policy, cookie flags), its redirect chain and TLS certificate.',
+    inputSchema: { url: z.string().url() },
+  }, tool(async ({ url }) => pageText(await runTool('security-headers', { url }))));
+  server.registerTool('page_weight', {
+    description: 'How many bytes a page downloads in a real browser — by type, by host, the biggest files, the third-party share — and what 1,000 views cost through cdpfleet\'s residential proxy.',
+    inputSchema: pageInput,
+  }, tool(async ({ url, country, max_wait: maxWait }) => pageText(await runTool('page-weight', { url, country, max_wait: maxWait }))));
+  server.registerTool('block_test', {
+    description: 'Whether a page still renders the same with some requests blocked: mode "auto" (paid plans) tries images, web fonts, video, trackers and style sheets one by one; mode "manual" blocks what you pass in `block` ({types, hosts, urls} globs). Returns bytes saved and how much of the screenshot changed.',
+    inputSchema: { url: z.string().url(), mode: z.enum(['manual', 'auto']).default('auto'), block: z.object({ types: z.array(z.string()).optional(), hosts: z.array(z.string()).optional(), urls: z.array(z.string()).optional() }).optional(), country: where.country },
+  }, tool(async ({ url, mode, block, country }) => pageText(await runTool('block-test', { url, mode, block, country }))));
+  server.registerTool('broken_links', {
+    description: 'Every link on a page checked from a real browser: which answer 4xx/5xx, which redirect, which don\'t answer — with the text each is linked by. Up to 50 links free, 200 on paid plans.',
+    inputSchema: { ...pageInput, max_links: z.number().int().min(1).max(200).optional(), external: z.boolean().optional().describe('false: only the site\'s own links') },
+  }, tool(async ({ url, country, max_wait: maxWait, max_links: maxLinks, external }) => pageText(await runTool('broken-links', { url, country, max_wait: maxWait, max_links: maxLinks, external }))));
+  server.registerTool('fonts_used', {
+    description: 'The font families a page uses (which loaded, weights, styles) and the font files it downloads, with where they come from.',
+    inputSchema: pageInput,
+  }, tool(async ({ url, country, max_wait: maxWait }) => pageText(await runTool('fonts', { url, country, max_wait: maxWait }))));
+  server.registerTool('page_snapshot', {
+    description: 'Save a page after JavaScript ran as one MHTML file (paid plans; a Chromium browser of yours): returns a download link kept for an hour, and a screenshot link.',
+    inputSchema: { url: z.string().url(), country: where.country },
+  }, tool(async ({ url, country }) => pageText(await runTool('snapshot', { url, country }))));
+  server.registerTool('page_tool_status', {
+    description: 'A page tool run (seo_check, cookie_check, compare_screens, browser_access…) that was still running: waits up to wait_s, then returns everything so far.',
+    inputSchema: { run_id: z.string().min(1).max(100), wait_s: z.number().int().min(0).max(50).default(50) },
+  }, tool(async ({ run_id: id, wait_s: waitS }) => pageText(await api('GET', `/v1/tools/runs/${encodeURIComponent(id)}?wait=${waitS}`))));
+
   server.registerTool('raw_page', {
     description: 'A page\'s rendered HTML with its final URL, status and redirects, and optionally the XHR/fetch calls it made (with responses), its cookies and console output: for finding the API behind a page.',
     inputSchema: {
@@ -447,6 +635,19 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     if (results) out += `\n\n--- results from ${cursor} ---\n${JSON.stringify(await fleet.request('GET', `/v1/jobs/${encodeURIComponent(id)}/results?cursor=${cursor}`), null, 2)}`;
     return text(clip(out));
   }));
+
+  // Run history (cdpfleet.com/docs/functions#history): every tool run of the last 7 days, with its output.
+  server.registerTool('list_runs', {
+    description: 'Your Toolbox runs of the last 7 days (from the dashboard, the API and MCP) — newest first, with what each was asked and how it ended; jobs are listed too. Filter by tool (e.g. screenshot, geo, price-check, url-check, compare-browsers).',
+    inputSchema: { tool: z.string().regex(/^[a-z0-9-]{1,60}$/).optional(), limit: z.number().int().min(1).max(100).default(20), cursor: z.string().optional() },
+  }, tool(async ({ tool: t, limit, cursor }) => {
+    const q = new URLSearchParams({ limit: String(limit), ...(t ? { tool: t } : {}), ...(cursor ? { cursor } : {}) });
+    return text(clip(JSON.stringify(await fleet.request('GET', `/v1/me/runs?${q}`), null, 2)));
+  }));
+  server.registerTool('get_run', {
+    description: 'One kept run (from list_runs): what it was asked, its answer as JSON, and 15-minute links to its files (screenshots, PDFs).',
+    inputSchema: { run_id: z.string().uuid() },
+  }, tool(async ({ run_id: id }) => text(clip(JSON.stringify(await fleet.request('GET', `/v1/me/runs/${encodeURIComponent(id)}`), null, 2)))));
 
   // AI browser agents (cdpfleet.com/docs/functions/agent, paid plans): an open-source agent SDK does a task in plain
   // words in a fresh browser of the caller's, with the caller's own LLM key saved on cdpfleet. The run is a job;
@@ -559,6 +760,169 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }, tool(async ({ monitor_id: id }) => {
     await api('DELETE', `/v1/monitors/${encodeURIComponent(id)}`);
     return text(`Monitor ${id} deleted.`);
+  }));
+
+  // MyPrivateTab (cdpfleet.com/docs/private-tabs, paid plans): saved browsers with a profile of their own, which keep
+  // cookies, logins and storage between uses — for any ongoing task. open_private_tab launches one here and drives it
+  // with the browser tools above; share links let someone else open it for a capped number of minutes.
+  const TAB_ABOUT = 'A private tab is a saved browser with its own persistent profile (cookies, logins, local storage and history stay between uses), its start page, its browser and the country it browses from — for any ongoing task: research, a dashboard to keep an eye on, shopping, a long job over several conversations, or staying signed in somewhere. Paid plans.';
+  const tabs = async () => (await api('GET', '/v1/me/private-tabs')).tabs || [];
+  async function findTab(name) {
+    const all = await tabs();
+    const want = String(name).trim().toLowerCase();
+    const t = all.find((x) => x.id === name) || all.find((x) => x.name.toLowerCase() === want);
+    if (!t) throw new Error(`No private tab named "${name}". Yours: ${all.map((x) => x.name).join(', ') || 'none yet (save_private_tab)'}.`);
+    return t;
+  }
+  // Which of this conversation's browsers runs a tab (opened by open_private_tab).
+  const openHere = (t) => [...state.browsers.entries()].find(([, c]) => c.tabId === t.id)?.[0];
+  // A private tab open here: save where it is — its pages, in order, and the one in front — so the next open (here, in
+  // the dashboard or through a link) comes back to them. After each step that moves it, and before it closes.
+  async function remember(n = DEFAULT) {
+    const c = state.browsers.get(n);
+    if (!c?.tabId) return;
+    try {
+      const all = c.page.context().pages();
+      const pages = await Promise.all(all.map(async (p) => ({ url: p.url(), title: await p.title().catch(() => '') })));
+      await api('PUT', `/v1/me/private-tabs/${encodeURIComponent(c.tabId)}/session`, { pages, active: Math.max(0, all.indexOf(c.page)) });
+    } catch { /* best effort: the place saved last stays */ }
+  }
+  const shareLine = (s) => `${s.id}  ${s.mode === 'view' ? 'watch only' : 'use'}${s.label ? ` "${s.label}"` : ''}  ${s.status}  ${Math.round(s.used_seconds / 60)}/${s.minutes} min used  until ${s.expires_at}`;
+  const tabLine = (t) => {
+    const here = openHere(t);
+    const live = (t.shares || []).filter((s) => !['revoked', 'expired'].includes(s.status));
+    return `${t.name}  ${t.browser}${t.country ? ` from ${t.country.toUpperCase()}` : ''}${t.has_proxy ? ' via your proxy' : ''}  start ${t.url}  ${here ? `open here (browser_name "${here}")` : live.some((s) => s.open_now) ? 'open through a share link' : 'closed'}${live.length ? `  ${live.length} share link(s)` : ''}`;
+  };
+
+  server.registerTool('list_private_tabs', {
+    description: `Your private tabs: name, browser, country, start page, whether one is open (here or through a share link) and its share links. ${TAB_ABOUT}`,
+    inputSchema: {},
+  }, tool(async () => {
+    const all = await tabs();
+    return text(all.length ? `${all.length} private tab(s):\n${all.map(tabLine).join('\n')}` : 'No private tabs yet. Save one with save_private_tab.');
+  }));
+
+  server.registerTool('save_private_tab', {
+    description: `Save a new private tab (its own empty profile is created). ${TAB_ABOUT} Open it with open_private_tab.`,
+    inputSchema: {
+      name: z.string().min(1).max(60).describe('A name to open it by later, e.g. "research" or "supplier portal"'),
+      url: z.string().url().describe('Its start page'),
+      browser: z.enum(['chrome', 'edge', 'brave', 'chromium', 'camoufox']).default('chrome'),
+      country: z.string().length(2).optional().describe('Browse from this country (ISO code) through the Community proxy there'),
+      proxy: z.string().optional().describe('Or your own proxy URL, or a cdpfleet-resi token (billed per GB), instead of country'),
+    },
+  }, tool(async ({ name, url, browser, country, proxy }) => {
+    const { tab } = await api('POST', '/v1/me/private-tabs', only({ name, url, browser, country, proxy }));
+    return text(`Saved private tab "${tab.name}" (${tab.browser}${tab.country ? ` from ${tab.country.toUpperCase()}` : ''}, start ${tab.url}). Open it with open_private_tab.`);
+  }));
+
+  server.registerTool('open_private_tab', {
+    description: `Open one of your private tabs here and drive it with navigate, snapshot, click, type, press, wait_for, evaluate, screenshot and downloads — a persistent browser for anything, not only logins: what the pages store is still there next time. A person can watch or take over with live_view. It runs on your plan's threads while open: close it with close_private_tab when done (the profile is kept). A tab can be open in one place at a time. ${TAB_ABOUT}`,
+    inputSchema: {
+      name: z.string().describe('The tab\'s name (or id) from list_private_tabs'),
+      headless: z.boolean().default(false).describe('Headful by default (2 threads; less detectable); headless uses 1'),
+      record: z.boolean().default(true).describe('Keep a video recording of the session'),
+      fresh: z.boolean().default(false).describe('Open at its start page instead of where it was left (cookies and logins stay)'),
+      ...named,
+    },
+  }, tool(async ({ name, headless, record, fresh, browser_name: bn = DEFAULT }) => {
+    const t = await findTab(name);
+    const here = openHere(t);
+    if (here) return text(`"${t.name}" is already open here as browser_name "${here}".`);
+    const o = await api('POST', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/launch`, fresh ? { fresh: true } : undefined);
+    try {
+      await launch({ browser: o.browser, headless, proxy: o.launch.proxy, record, options: { profile: o.launch.profile }, browser_name: bn, tabId: t.id });
+    } catch (err) {
+      const m = String(err.message || err).split('\n')[0];
+      if (/profile_in_use|in use/i.test(m)) throw new Error(`409 tab_in_use: "${t.name}" is open somewhere else (your dashboard, one of its share links, or another conversation) — a tab can be open in one place at a time. Close it there or revoke the link, then try again.`);
+      const hint = HINTS[err.code] && (await community()) ? ` ${HINTS[err.code]} See plans: ${UPGRADE_URL}` : '';
+      throw new Error(`${m}${hint}`);
+    }
+    const c = need(bn);
+    // Where it was left: every page it had open, in order, with the one in front in front again; else its start page.
+    const sess = o.session?.pages?.length ? o.session : { pages: [{ url: o.url }], active: 0 };
+    const pages = [];
+    const notes = [];
+    for (const [i, p] of sess.pages.entries()) {
+      const pg = i === 0 ? c.page : await c.page.context().newPage();
+      try { await pg.goto(p.url, { waitUntil: 'domcontentloaded', timeout: 60000 }); } catch (err) { notes.push(`${p.url} didn't load (${String(err.message).split('\n')[0]})`); }
+      pages.push(pg);
+    }
+    c.page = pages[sess.active] || pages[0];
+    await c.page.bringToFront?.().catch(() => {});
+    const called = bn === DEFAULT ? '' : ` Pass browser_name "${bn}" to the browser tools.`;
+    const where = o.session?.pages?.length ? `back where it was left — ${pages.length} page(s), in front: ${c.page.url()}` : `at its start page ${c.page.url()}`;
+    const others = pages.length > 1 ? `\nIts pages: ${pages.map((p, i) => `${i === sess.active ? '*' : ''}${p.url()}`).join(', ')}` : '';
+    return text(`Opened private tab "${t.name}" (${o.browser}, session ${c.session.id}) ${where} — ${await c.page.title().catch(() => '')}.${called}${others}${notes.length ? `\n${notes.join('\n')}` : ''}\nDrive it with navigate, snapshot, click, type…; a person can watch or take over with live_view. Close it with close_private_tab when done; it opens here again next time.${await nudge()}`);
+  }));
+
+  server.registerTool('close_private_tab', {
+    description: 'Close a private tab opened here (stops billing). Its profile — cookies, logins, storage — is kept for next time.',
+    inputSchema: { name: z.string().describe('The tab\'s name (or id)') },
+  }, tool(async ({ name }) => {
+    const t = await findTab(name);
+    const here = openHere(t);
+    if (!here) return fail(`"${t.name}" isn't open in this conversation.${(t.shares || []).some((s) => s.open_now) ? ' It is open through a share link: revoke_private_tab_share closes it.' : ''}`);
+    const id = need(here).session.id;
+    await remember(here);
+    state.lastSessionId = id;
+    state.lastClosedAt = Date.now();
+    await state.close(here);
+    return text(`Closed private tab "${t.name}" (session ${id}). Its profile and where it was left are saved for next time.`);
+  }));
+
+  server.registerTool('share_private_tab', {
+    description: 'Make a link that lets someone else open one of your private tabs — no account needed — for at most `minutes` of browser time in total (on your plan\'s threads), until the link expires. mode "use" lets them browse in it; "view" lets them only watch. Revoke it any time.',
+    inputSchema: {
+      name: z.string().describe('The tab\'s name (or id)'),
+      minutes: z.number().int().min(1).max(600).default(30),
+      expires_in_hours: z.number().int().min(1).max(720).default(24),
+      mode: z.enum(['use', 'view']).default('use'),
+      label: z.string().max(60).optional().describe('Who it is for, shown to them and in your list'),
+    },
+  }, tool(async ({ name, minutes, expires_in_hours: hours, mode, label }) => {
+    const t = await findTab(name);
+    const { share } = await api('POST', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/shares`, only({ minutes, expires_in_hours: hours, mode: mode === 'view' ? 'view' : 'control', label }));
+    return text(`Link for "${t.name}" (${mode === 'view' ? 'watch only' : 'can use it'}, ${minutes} min, until ${share.expires_at}):\n${share.url}\nIt can be open in one place at a time; revoke it with revoke_private_tab_share (share_id "${share.id}").`);
+  }));
+
+  server.registerTool('list_private_tab_shares', {
+    description: 'The share links of one private tab (or of all of them): mode, minutes used, status and expiry.',
+    inputSchema: { name: z.string().optional().describe('The tab\'s name (or id); default all tabs') },
+  }, tool(async ({ name }) => {
+    const all = name ? [await findTab(name)] : await tabs();
+    const rows = all.flatMap((t) => (t.shares || []).map((s) => `${t.name}: ${shareLine(s)}`));
+    return text(rows.length ? rows.join('\n') : 'No share links.');
+  }));
+
+  server.registerTool('revoke_private_tab_share', {
+    description: 'Turn a share link off; if someone has the tab open through it, it closes.',
+    inputSchema: { name: z.string().describe('The tab\'s name (or id)'), share_id: z.string() },
+  }, tool(async ({ name, share_id: id }) => {
+    const t = await findTab(name);
+    await api('DELETE', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/shares/${encodeURIComponent(id)}`);
+    return text(`Link ${id} of "${t.name}" is off.`);
+  }));
+
+  server.registerTool('delete_private_tab', {
+    description: 'Delete a private tab, its profile (cookies, logins, storage — gone for good) and its share links. Needs confirm: true.',
+    inputSchema: { name: z.string().describe('The tab\'s name (or id)'), confirm: z.boolean().default(false).describe('Must be true: deleting can\'t be undone') },
+  }, tool(async ({ name, confirm }) => {
+    const t = await findTab(name);
+    if (confirm !== true) return fail(`Deleting "${t.name}" removes its profile for good. Call again with confirm: true if that's what the person wants.`);
+    const here = openHere(t);
+    if (here) await state.close(here);
+    await api('DELETE', `/v1/me/private-tabs/${encodeURIComponent(t.id)}`);
+    // The dashboard keeps the profile under Profiles; asked here with confirm, it goes too. Right after the tab closed
+    // its profile is still being saved for a few seconds (409 profile_in_use): wait for that.
+    let gone = false;
+    for (let i = 0; i < 8 && !gone; i++) {
+      try { await api('DELETE', `/v1/me/profiles/${encodeURIComponent(t.profile)}`); gone = true; } catch (err) {
+        if (!/^409/.test(String(err.message))) break;
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+    }
+    return text(`Deleted private tab "${t.name}"${gone ? ' and its profile' : ` (its profile ${t.profile} is still under Profiles in the dashboard)`}.`);
   }));
 
   return { server, close: () => state.close(), state };
