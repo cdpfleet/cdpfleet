@@ -1,0 +1,31 @@
+# Lists sdk/mcp/server.json in the official MCP Registry when a tag like registry-v0.5.1 is pushed. Publish that
+# version to npm first (publish-mcp.yml). GitHub's OIDC token proves we own io.github.cdpfleet/*: no secret needed.
+name: publish-registry
+on:
+  push:
+    tags: ['registry-v*']
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: sdk/mcp } }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag, server.json and the npm package agree
+        run: |
+          set -euo pipefail
+          v="${GITHUB_REF_NAME#registry-v}"
+          test "$v" = "$(jq -r .version server.json)"
+          test "$v" = "$(jq -r '.packages[0].version' server.json)"
+          test "$(npm view "cdpfleet-mcp@$v" mcpName)" = "$(jq -r .name server.json)"
+      - name: Get mcp-publisher (pinned)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/p.tgz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.28/mcp-publisher_linux_amd64.tar.gz
+          echo "8ba42ca239ce11eea875c006dd258e7992ee0bbac2ebc8adcb3a5aeeb9493943  /tmp/p.tgz" | sha256sum -c -
+          tar xzf /tmp/p.tgz -C /tmp mcp-publisher
+      - run: /tmp/mcp-publisher validate server.json
+      - run: /tmp/mcp-publisher login github-oidc
+      - run: /tmp/mcp-publisher publish server.json

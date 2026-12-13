@@ -1,0 +1,43 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cdpfleet/browser",
+  "title": "cdpfleet",
+  "description": "Real remote browsers for AI agents: drive Chrome, Firefox and more, read and check web pages.",
+  "version": "0.5.1",
+  "websiteUrl": "https://cdpfleet.com/docs/mcp",
+  "repository": {
+    "url": "https://github.com/cdpfleet/cdpfleet",
+    "source": "github",
+    "subfolder": "sdk/mcp"
+  },
+  "icons": [
+    {
+      "src": "https://cdpfleet.com/assets/landing/brand/logo.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "cdpfleet-mcp",
+      "version": "0.5.1",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "CDPFLEET_API_KEY",
+          "description": "API key from the cdpfleet dashboard",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://cdpfleet.com/mcp"
+    }
+  ]
+}
