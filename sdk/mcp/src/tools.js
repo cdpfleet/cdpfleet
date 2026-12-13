@@ -255,7 +255,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }));
 
   server.registerTool('close_browser', { description: 'End a browser session (stops billing). The video recording appears in the dashboard (Sessions) shortly after.', inputSchema: { ...named } },
-    tool(async ({ browser_name: n = DEFAULT }) => { const id = need(n).session.id; await remember(n); state.lastSessionId = id; state.lastClosedAt = Date.now(); await state.close(n); return text(`Session ${id} ended.${await nudge()}`); }));
+    tool(async ({ browser_name: n = DEFAULT }) => { const id = need(n).session.id; const tabId = state.browsers.get(n)?.tabId; await remember(n); state.lastSessionId = id; state.lastClosedAt = Date.now(); await state.close(n); await release(tabId); return text(`Session ${id} ended.${await nudge()}`); }));
 
   server.registerTool('downloads', {
     description: 'Files kept from a session launched with downloads: true — names, sizes and a private link per file (valid 15 minutes). Files appear about a second after close_browser (this tool waits for them); kept 2 days.',
@@ -784,14 +784,18 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     try {
       const all = c.page.context().pages();
       const pages = await Promise.all(all.map(async (p) => ({ url: p.url(), title: await p.title().catch(() => '') })));
-      await api('PUT', `/v1/me/private-tabs/${encodeURIComponent(c.tabId)}/session`, { pages, active: Math.max(0, all.indexOf(c.page)) });
+      await api('PUT', `/v1/me/private-tabs/${encodeURIComponent(c.tabId)}/session`, { pages, active: Math.max(0, all.indexOf(c.page)), session_id: c.session.id });
     } catch { /* best effort: the place saved last stays */ }
   }
-  const shareLine = (s) => `${s.id}  ${s.mode === 'view' ? 'watch only' : 'use'}${s.label ? ` "${s.label}"` : ''}  ${s.status}  ${Math.round(s.used_seconds / 60)}/${s.minutes} min used  until ${s.expires_at}`;
+  // A private tab's browser here has closed: let go of the tab so a person (or a link) can open it.
+  async function release(tabId) {
+    if (tabId) await api('DELETE', `/v1/me/private-tabs/${encodeURIComponent(tabId)}/driver`).catch(() => {});
+  }
+  const shareLine = (s) => `${s.id}  ${s.mode === 'view' ? 'watch only' : s.mode === 'cdp' ? 'agent (CDP)' : 'use'}${s.label ? ` "${s.label}"` : ''}  ${s.status}  ${Math.round(s.used_seconds / 60)}/${s.minutes} min used  until ${s.expires_at}`;
   const tabLine = (t) => {
     const here = openHere(t);
     const live = (t.shares || []).filter((s) => !['revoked', 'expired'].includes(s.status));
-    return `${t.name}  ${t.browser}${t.country ? ` from ${t.country.toUpperCase()}` : ''}${t.has_proxy ? ' via your proxy' : ''}  start ${t.url}  ${here ? `open here (browser_name "${here}")` : live.some((s) => s.open_now) ? 'open through a share link' : 'closed'}${live.length ? `  ${live.length} share link(s)` : ''}`;
+    return `${t.name}  ${t.browser}${t.country ? ` from ${t.country.toUpperCase()}` : ''}${t.has_proxy ? ' via your proxy' : ''}  start ${t.url}  ${here ? `open here (browser_name "${here}")` : t.driver ? `in use by ${t.driver.label}${t.watchers ? `, ${t.watchers} watching` : ''}` : 'closed'}${live.length ? `  ${live.length} share link(s)` : ''}`;
   };
 
   server.registerTool('list_private_tabs', {
@@ -817,22 +821,33 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }));
 
   server.registerTool('open_private_tab', {
-    description: `Open one of your private tabs here and drive it with navigate, snapshot, click, type, press, wait_for, evaluate, screenshot and downloads — a persistent browser for anything, not only logins: what the pages store is still there next time. A person can watch or take over with live_view. It runs on your plan's threads while open: close it with close_private_tab when done (the profile is kept). A tab can be open in one place at a time. ${TAB_ABOUT}`,
+    description: `Open one of your private tabs here and drive it with navigate, snapshot, click, type, press, wait_for, evaluate, screenshot and downloads — a persistent browser for anything, not only logins: what the pages store is still there next time. A person can watch or take over with live_view. It runs on your plan's threads while open: close it with close_private_tab when done (the profile is kept). One driver at a time: if a person or an agent is browsing it now, you get a link to watch them instead; watch: true asks for that link. ${TAB_ABOUT}`,
     inputSchema: {
       name: z.string().describe('The tab\'s name (or id) from list_private_tabs'),
       headless: z.boolean().default(false).describe('Headful by default (2 threads; less detectable); headless uses 1'),
       record: z.boolean().default(true).describe('Keep a video recording of the session'),
       fresh: z.boolean().default(false).describe('Open at its start page instead of where it was left (cookies and logins stay)'),
+      watch: z.boolean().default(false).describe('Only get a link to watch whoever is browsing it right now (a person or an agent), for the user to open'),
       ...named,
     },
-  }, tool(async ({ name, headless, record, fresh, browser_name: bn = DEFAULT }) => {
+  }, tool(async ({ name, headless, record, fresh, watch, browser_name: bn = DEFAULT }) => {
     const t = await findTab(name);
     const here = openHere(t);
     if (here) return text(`"${t.name}" is already open here as browser_name "${here}".`);
-    const o = await api('POST', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/launch`, fresh ? { fresh: true } : undefined);
+    const watchLine = async () => {
+      const w = await api('POST', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/launch`, { watch: true }).catch((err) => ({ error: String(err.message || err) }));
+      return w.watch_url ? `Watch ${w.driver?.label || 'them'} live: ${w.watch_url}` : w.watch_session ? `It's your own assistant's browser (session ${w.watch_session}): watch it in the dashboard under Sessions.` : w.error || 'Nothing to watch.';
+    };
+    if (watch) return text(await watchLine());
+    let o;
+    try { o = await api('POST', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/launch`, fresh ? { fresh: true } : undefined); } catch (err) {
+      if (/^409 tab_in_use/.test(String(err.message))) return fail(`${String(err.message).replace(/^409 tab_in_use: /, '')}\n${await watchLine()}`);
+      throw err;
+    }
     try {
       await launch({ browser: o.browser, headless, proxy: o.launch.proxy, record, options: { profile: o.launch.profile }, browser_name: bn, tabId: t.id });
     } catch (err) {
+      await release(t.id);
       const m = String(err.message || err).split('\n')[0];
       if (/profile_in_use|in use/i.test(m)) throw new Error(`409 tab_in_use: "${t.name}" is open somewhere else (your dashboard, one of its share links, or another conversation) — a tab can be open in one place at a time. Close it there or revoke the link, then try again.`);
       const hint = HINTS[err.code] && (await community()) ? ` ${HINTS[err.code]} See plans: ${UPGRADE_URL}` : '';
@@ -850,6 +865,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     }
     c.page = pages[sess.active] || pages[0];
     await c.page.bringToFront?.().catch(() => {});
+    await remember(bn); // reports its session, so the tab is known to be open here
     const called = bn === DEFAULT ? '' : ` Pass browser_name "${bn}" to the browser tools.`;
     const where = o.session?.pages?.length ? `back where it was left — ${pages.length} page(s), in front: ${c.page.url()}` : `at its start page ${c.page.url()}`;
     const others = pages.length > 1 ? `\nIts pages: ${pages.map((p, i) => `${i === sess.active ? '*' : ''}${p.url()}`).join(', ')}` : '';
@@ -868,22 +884,24 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     state.lastSessionId = id;
     state.lastClosedAt = Date.now();
     await state.close(here);
+    await release(t.id);
     return text(`Closed private tab "${t.name}" (session ${id}). Its profile and where it was left are saved for next time.`);
   }));
 
   server.registerTool('share_private_tab', {
-    description: 'Make a link that lets someone else open one of your private tabs — no account needed — for at most `minutes` of browser time in total (on your plan\'s threads), until the link expires. mode "use" lets them browse in it; "view" lets them only watch. Revoke it any time.',
+    description: 'Make a link that shares one of your private tabs — no account needed — for at most `minutes` of browser time in total (on your plan\'s threads), until the link expires. mode "use": a person browses in it; "view": they only watch whoever is browsing; "cdp": an AI agent or a script drives it over CDP (Playwright connectOverCDP, Puppeteer connect, browser-use, Stagehand). One driver at a time; what they do is saved to the tab. Revoke it any time.',
     inputSchema: {
       name: z.string().describe('The tab\'s name (or id)'),
       minutes: z.number().int().min(1).max(600).default(30),
       expires_in_hours: z.number().int().min(1).max(720).default(24),
-      mode: z.enum(['use', 'view']).default('use'),
+      mode: z.enum(['use', 'view', 'cdp']).default('use'),
       label: z.string().max(60).optional().describe('Who it is for, shown to them and in your list'),
     },
   }, tool(async ({ name, minutes, expires_in_hours: hours, mode, label }) => {
     const t = await findTab(name);
-    const { share } = await api('POST', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/shares`, only({ minutes, expires_in_hours: hours, mode: mode === 'view' ? 'view' : 'control', label }));
-    return text(`Link for "${t.name}" (${mode === 'view' ? 'watch only' : 'can use it'}, ${minutes} min, until ${share.expires_at}):\n${share.url}\nIt can be open in one place at a time; revoke it with revoke_private_tab_share (share_id "${share.id}").`);
+    const { share } = await api('POST', `/v1/me/private-tabs/${encodeURIComponent(t.id)}/shares`, only({ minutes, expires_in_hours: hours, mode: mode === 'use' ? 'control' : mode, label }));
+    if (mode === 'cdp') return text(`Agent (CDP) link for "${t.name}" (${minutes} min, until ${share.expires_at}):\n${share.url}\nGive it to an AI agent or a script: Playwright chromium.connectOverCDP(url) / connect_over_cdp(url), Puppeteer connect({ browserURL: url }), browser-use Browser(cdp_url=url). It drives the tab with its profile (use the first context and page); what it does is saved to the tab, one driver at a time, and you can watch it live. Revoke it with revoke_private_tab_share (share_id "${share.id}").`);
+    return text(`Link for "${t.name}" (${mode === 'view' ? 'watch only' : 'can use it'}, ${minutes} min, until ${share.expires_at}):\n${share.url}\nOne person or agent browses the tab at a time, others can watch; revoke it with revoke_private_tab_share (share_id "${share.id}").`);
   }));
 
   server.registerTool('list_private_tab_shares', {
