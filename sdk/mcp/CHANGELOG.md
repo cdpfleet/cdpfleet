@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 — 2026-12-13
+
+- Every tool has a title and safety hints (MCP tool annotations): whether it only reads, can change or delete
+  something, and reaches the open web, so an AI app can ask before the ones that matter.
+- Private tabs have one driver at a time and any number of watchers (`open_private_tab` with `watch: true`), and
+  `share_private_tab` with `mode: "cdp"` makes a link for an AI agent or a script.
+- `mcpName`, the package's name in the official MCP Registry: `io.github.cdpfleet/browser`.
+
 ## 0.5.0 — 2026-12-12
 
 - Checks across countries: `price_check` (a product's price from up to 5 countries, 50 on paid plans, cheapest

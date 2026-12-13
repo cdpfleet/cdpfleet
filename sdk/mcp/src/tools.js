@@ -194,7 +194,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     throw new Error('Give a selector, or a role (and name).');
   }
 
-  const server = new McpServer({ name: 'cdpfleet', version: '0.5.0' });
+  const server = new McpServer({ name: 'cdpfleet', version: '0.5.1' });
   const registerTool = server.registerTool.bind(server);
   const register = (name, def, handler) => registerTool(name, { title: ANNOTATIONS[name]?.title, annotations: ANNOTATIONS[name], ...def }, handler);
   server.registerTool = register;

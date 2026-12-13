@@ -40,7 +40,6 @@ own LLM key (saved once in the dashboard: API keys → AI model keys); `agent_re
 Private tabs (paid plans): `open_private_tab` opens one of your saved private tabs — a browser with its own persistent
 profile that keeps cookies, logins and storage between uses — and the browser tools drive it; `close_private_tab` ends
 it and keeps the profile. `list_private_tabs`, `save_private_tab`, `share_private_tab`, `list_private_tab_shares`,
-`revoke_private_tab_share` and `delete_private_tab` (needs `confirm: true`) manage them (hosted server now; this
-package from its next release).
+`revoke_private_tab_share` and `delete_private_tab` (needs `confirm: true`) manage them.
 
 Docs: https://cdpfleet.com/docs/mcp
