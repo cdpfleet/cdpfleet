@@ -24,6 +24,8 @@ const MAX_BROWSERS = 5; // named browsers per key; each also counts against the 
 // limits cause, saying what a paid plan adds (same wording as main's public/shared/upgrade.js).
 const UPGRADE_URL = 'https://cdpfleet.com/upgrade';
 const UPGRADE_LINE = 'You\'re on the free Community plan. Ready for more? Paid plans unlock more threads, longer sessions, priority capacity, recordings and persistent profiles — from $7.50 a month';
+// What each plan includes, for clients whose directory rules forbid upgrade offers in tool results (`promos: false`).
+const PLANS_URL = 'https://cdpfleet.com/docs/pricing';
 const NUDGE_EVERY_MS = 30 * 60000;
 const HINTS = {
   community_capacity_full: 'The free Community capacity is busy right now — paid plans get priority capacity and aren\'t affected.',
@@ -34,6 +36,78 @@ const HINTS = {
   keep_alive_requires_dedicated: 'keep_alive (reconnect to a running browser) comes with dedicated threads.',
   downloads_not_available: 'Kept downloads (files saved for 2 days) come with every paid plan.',
   jobs_not_available: 'Jobs (batch, crawl, AI agents and monitors) come with every paid plan.',
+};
+
+// Every tool's title and its hints for the client (MCP tool annotations): what a client may run without asking.
+//   read: only looks; write: starts or makes something; destructive: can change a site, or end or delete something.
+// A tool that starts a run or keeps its screenshots or files on cdpfleet is a write, even when it only looks at a page.
+// open: reaches the web beyond the caller's own cdpfleet account. The directories (Claude, ChatGPT) require them on all.
+const hints = (readOnlyHint, destructiveHint) => (title, openWorldHint = true) => ({ title, readOnlyHint, destructiveHint, openWorldHint });
+const read = hints(true, false);
+const write = hints(false, false);
+const destructive = hints(false, true);
+export const ANNOTATIONS = {
+  launch_browser: write('Launch a browser'),
+  navigate: write('Open a URL'),
+  snapshot: read('Read the page'),
+  click: destructive('Click an element'),
+  type: destructive('Type into a field'),
+  press: destructive('Press a key'),
+  wait_for: read('Wait for an element or text'),
+  screenshot: read('Screenshot the page'),
+  evaluate: destructive('Run JavaScript in the page'),
+  live_view: write('Hand the browser to a person'),
+  close_browser: destructive('Close a browser', false),
+  downloads: read('List downloaded files', false),
+  list_browsers: read('List available browsers', false),
+  account: read('Show plan usage', false),
+  scrape: read('Read a web page'),
+  screenshot_url: write('Screenshot a URL'),
+  map_site: read('List a site\'s URLs'),
+  pdf_url: write('Save a page as PDF'),
+  geo_compare: write('Compare a page across countries'),
+  price_check: write('Compare prices across countries'),
+  access_check: write('Check access across countries'),
+  check_status: read('Get a check\'s results', false),
+  check_url: write('Check where a link leads'),
+  structured_data: write('Read structured data'),
+  extract_tables: write('Extract tables'),
+  extract_media: write('List images and media'),
+  find_hidden_api: write('Find the JSON behind a page'),
+  compare_screens: write('Compare screenshots'),
+  browser_access: write('Compare access by browser'),
+  seo_check: write('Check SEO tags'),
+  cookie_check: write('Check cookies'),
+  tracker_check: write('Check third-party trackers'),
+  linked_files: write('List linked files'),
+  page_health: write('Check page errors'),
+  security_headers: read('Check security headers'),
+  page_weight: write('Measure page weight'),
+  block_test: write('Test blocking requests'),
+  broken_links: write('Find broken links'),
+  fonts_used: write('List fonts used'),
+  page_snapshot: write('Save a page as one file'),
+  page_tool_status: read('Get a page tool\'s results', false),
+  raw_page: read('Read raw HTML and requests'),
+  start_job: write('Start a background job'),
+  stop_job: destructive('Stop a job', false),
+  job_status: read('Get a job\'s status', false),
+  list_runs: read('List recent runs', false),
+  get_run: read('Get one run', false),
+  run_agent: destructive('Run an AI browser agent'),
+  agent_result: read('Get an agent\'s answer', false),
+  create_monitor: write('Create a page monitor'),
+  list_monitors: read('List monitors', false),
+  get_monitor_changes: read('Get a monitor\'s changes', false),
+  delete_monitor: destructive('Delete a monitor', false),
+  list_private_tabs: read('List private tabs', false),
+  save_private_tab: write('Save a private tab', false),
+  open_private_tab: write('Open a private tab'),
+  close_private_tab: write('Close a private tab', false),
+  share_private_tab: write('Share a private tab'),
+  list_private_tab_shares: read('List share links', false),
+  revoke_private_tab_share: destructive('Turn off a share link', false),
+  delete_private_tab: destructive('Delete a private tab', false),
 };
 
 // The browsers a client works with: { fleet, browsers: Map(name → { session, browser, page, name }) }.
@@ -66,11 +140,13 @@ export function errorCode(result) {
 }
 
 // onToolCall({ tool, ok, code, ms }): called after every tool call (the hosted server counts them per user).
-export function createServer({ apiKey, defaultProxy, state = createState({ apiKey, defaultProxy }), onToolCall } = {}) {
+// promos: false leaves upgrade offers out of every result and names only the plan limit (AI apps connected with
+// OAuth: the ChatGPT directory forbids promoting upgrades in tool results).
+export function createServer({ apiKey, defaultProxy, state = createState({ apiKey, defaultProxy }), onToolCall, promos = true } = {}) {
   const { fleet } = state;
 
   const text = (t) => ({ content: [{ type: 'text', text: t }] });
-  const fail = (t) => ({ content: [{ type: 'text', text: t }], isError: true });
+  const fail = (t) => ({ content: [{ type: 'text', text: promos ? t : t.replaceAll(UPGRADE_URL, PLANS_URL) }], isError: true });
   const clip = (s) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}\n… (${s.length - MAX_TEXT} more characters; snapshot a narrower selector)` : s);
 
   // The key's plan, asked once per browser state: Community or not, and the longest idle time it allows.
@@ -83,9 +159,16 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   const community = async () => Boolean((await plan())?.community);
   // The upgrade note, at most every 30 minutes per key, for Community only.
   async function nudge() {
-    if (!(await community()) || Date.now() - state.nudgedAt < NUDGE_EVERY_MS) return '';
+    if (!promos || !(await community()) || Date.now() - state.nudgedAt < NUDGE_EVERY_MS) return '';
     state.nudgedAt = Date.now();
     return `\n\n${UPGRADE_LINE}: ${UPGRADE_URL}`;
+  }
+
+  // An API error's text, with what to do when the plan's limit caused it.
+  async function withHint(message, code) {
+    if (!HINTS[code]) return message;
+    if (!promos) return `${/^.*?\b\d{3} (?=[a-z_]+)/.exec(message)?.[0] ?? ''}${code}: the current plan doesn't include this, or one of its limits is reached. What each plan includes: ${PLANS_URL}`;
+    return (await community()) ? `${message} ${HINTS[code]} See plans: ${UPGRADE_URL}` : message;
   }
 
   function need(name = DEFAULT) {
@@ -112,8 +195,10 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }
 
   const server = new McpServer({ name: 'cdpfleet', version: '0.5.0' });
+  const registerTool = server.registerTool.bind(server);
+  const register = (name, def, handler) => registerTool(name, { title: ANNOTATIONS[name]?.title, annotations: ANNOTATIONS[name], ...def }, handler);
+  server.registerTool = register;
   if (onToolCall) {
-    const register = server.registerTool.bind(server);
     server.registerTool = (name, def, handler) => register(name, def, async (args, extra) => {
       const t0 = Date.now();
       let result;
@@ -128,7 +213,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }
 
   server.registerTool('launch_browser', {
-    description: 'Start a real remote browser on cdpfleet and open a page. Pick the browser the site should see. Headful by default (2 threads; less detectable). Proxy: your own proxy URL, or cdpfleet residential (default; billed per GB from your balance), optionally by country.',
+    description: 'Start a real remote browser on cdpfleet and open a page. Pick the browser the site should see. Headful by default, like a desktop browser (2 threads). Proxy: your own proxy URL, or cdpfleet residential (default; billed per GB from your balance), optionally by country.',
     inputSchema: {
       browser: z.enum(BROWSERS).default('chrome'),
       headless: z.boolean().default(false),
@@ -141,8 +226,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     },
   }, tool(async (args) => {
     try { return await launch(args); } catch (err) {
-      const hint = HINTS[err.code] && (await community()) ? ` ${HINTS[err.code]} See plans: ${UPGRADE_URL}` : '';
-      return fail(`${String(err.message || err).split('\n')[0]}${hint}`);
+      return fail(await withHint(String(err.message || err).split('\n')[0], err.code));
     }
   }));
 
@@ -246,7 +330,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }));
 
   server.registerTool('live_view', {
-    description: 'Hand the browser to a person: e.g. to solve a captcha or type a one-time code. Returns where to watch or take control; the agent should wait until the person says they are done.',
+    description: 'Hand the browser to a person: e.g. to sign in themselves or finish a step only they can do. Returns where to watch or take control; the agent should wait until the person says they are done.',
     inputSchema: { mode: z.enum(['view', 'control']).default('control'), ...named },
   }, tool(async ({ mode, browser_name: n }) => {
     const { session, name } = need(n);
@@ -298,8 +382,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     });
     if (!res.ok) {
       const j = await res.json().catch(() => ({}));
-      const hint = HINTS[j.error] && (await community()) ? ` ${HINTS[j.error]} See plans: ${UPGRADE_URL}` : '';
-      throw new Error(`${res.status} ${j.error || 'error'}${j.message ? `: ${j.message}` : ''}${hint}`);
+      throw new Error(await withHint(`${res.status} ${j.error || 'error'}${j.message ? `: ${j.message}` : ''}`, j.error));
     }
     if (binary) return { data: Buffer.from(await res.arrayBuffer()), type: res.headers.get('content-type') || 'image/jpeg' };
     const raw = await res.text();
@@ -824,7 +907,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     description: `Open one of your private tabs here and drive it with navigate, snapshot, click, type, press, wait_for, evaluate, screenshot and downloads — a persistent browser for anything, not only logins: what the pages store is still there next time. A person can watch or take over with live_view. It runs on your plan's threads while open: close it with close_private_tab when done (the profile is kept). One driver at a time: if a person or an agent is browsing it now, you get a link to watch them instead; watch: true asks for that link. ${TAB_ABOUT}`,
     inputSchema: {
       name: z.string().describe('The tab\'s name (or id) from list_private_tabs'),
-      headless: z.boolean().default(false).describe('Headful by default (2 threads; less detectable); headless uses 1'),
+      headless: z.boolean().default(false).describe('Headful by default, like a desktop browser (2 threads); headless uses 1'),
       record: z.boolean().default(true).describe('Keep a video recording of the session'),
       fresh: z.boolean().default(false).describe('Open at its start page instead of where it was left (cookies and logins stay)'),
       watch: z.boolean().default(false).describe('Only get a link to watch whoever is browsing it right now (a person or an agent), for the user to open'),
@@ -850,8 +933,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       await release(t.id);
       const m = String(err.message || err).split('\n')[0];
       if (/profile_in_use|in use/i.test(m)) throw new Error(`409 tab_in_use: "${t.name}" is open somewhere else (your dashboard, one of its share links, or another conversation) — a tab can be open in one place at a time. Close it there or revoke the link, then try again.`);
-      const hint = HINTS[err.code] && (await community()) ? ` ${HINTS[err.code]} See plans: ${UPGRADE_URL}` : '';
-      throw new Error(`${m}${hint}`);
+      throw new Error(await withHint(m, err.code));
     }
     const c = need(bn);
     // Where it was left: every page it had open, in order, with the one in front in front again; else its start page.

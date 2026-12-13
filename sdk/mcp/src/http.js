@@ -186,7 +186,7 @@ const server = http.createServer(async (req, res) => {
 
     // No session and not an initialize: serve it statelessly, with the key's browser.
     if (!isInitializeRequest(body)) {
-      const tools = createServer({ state: browserOf(apiKey, keyHash), onToolCall });
+      const tools = createServer({ state: browserOf(apiKey, keyHash), onToolCall, promos: !oauth });
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       await tools.server.connect(transport);
       res.on('close', () => { transport.close?.().catch(() => {}); });
@@ -197,7 +197,7 @@ const server = http.createServer(async (req, res) => {
     const mine = [...sessions.entries()].filter(([, s]) => s.keyHash === keyHash).sort((a, b) => a[1].lastUsed - b[1].lastUsed);
     while (mine.length >= MAX_PER_KEY) await end(mine.shift()[0], 'too many sessions for this key');
 
-    const tools = createServer({ state: browserOf(apiKey, keyHash), onToolCall });
+    const tools = createServer({ state: browserOf(apiKey, keyHash), onToolCall, promos: !oauth });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => crypto.randomUUID(),
       onsessioninitialized: (id) => {

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "cdpfleet": {
+      "type": "http",
+      "url": "https://cdpfleet.com/mcp"
+    }
+  }
+}

@@ -3,7 +3,7 @@
 Let Claude, Cursor, Codex or any MCP client drive a real browser on [cdpfleet](https://cdpfleet.com):
 pick Chrome, Edge, Brave, Firefox, Camoufox and more; browse through a residential IP by country
 or your own proxy; read pages as accessibility snapshots; hand the browser to a person through
-live view (captchas, one-time codes); every session is recorded.
+live view (sign-ins, one-time codes); every session is recorded.
 
 **Claude Code**
 

@@ -1,0 +1,16 @@
+{
+  "name": "cdpfleet",
+  "owner": {
+    "name": "cdpfleet"
+  },
+  "metadata": {
+    "description": "Real remote browsers for AI agents: open and drive Chrome, Firefox and more in the cloud, read and screenshot pages, check them from other countries, and hand the browser to a person."
+  },
+  "plugins": [
+    {
+      "name": "cdpfleet",
+      "source": "plugins/cdpfleet",
+      "description": "Real remote browsers for AI agents: open and drive Chrome, Firefox and more in the cloud, read and screenshot pages, check them from other countries, and hand the browser to a person."
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "cdpfleet",
+  "displayName": "cdpfleet",
+  "version": "1.0.0",
+  "description": "Real remote browsers for AI agents: open and drive Chrome, Firefox and more in the cloud, read and screenshot pages, check them from other countries, and hand the browser to a person.",
+  "author": {
+    "name": "cdpfleet",
+    "url": "https://cdpfleet.com"
+  },
+  "homepage": "https://cdpfleet.com/docs/mcp",
+  "repository": "https://github.com/cdpfleet/cdpfleet",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "browser",
+    "automation",
+    "playwright",
+    "testing",
+    "screenshots"
+  ]
+}
