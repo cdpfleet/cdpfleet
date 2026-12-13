@@ -3,7 +3,7 @@
   "name": "io.github.cdpfleet/browser",
   "title": "cdpfleet",
   "description": "Real remote browsers for AI agents: drive Chrome, Firefox and more, read and check web pages.",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "websiteUrl": "https://cdpfleet.com/docs/mcp",
   "repository": {
     "url": "https://github.com/cdpfleet/cdpfleet",
@@ -20,7 +20,7 @@
     {
       "registryType": "npm",
       "identifier": "cdpfleet-mcp",
-      "version": "0.5.1",
+      "version": "0.5.2",
       "transport": {
         "type": "stdio"
       },

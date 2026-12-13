@@ -194,7 +194,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     throw new Error('Give a selector, or a role (and name).');
   }
 
-  const server = new McpServer({ name: 'cdpfleet', version: '0.5.1' });
+  const server = new McpServer({ name: 'cdpfleet', version: '0.5.2' });
   const registerTool = server.registerTool.bind(server);
   const register = (name, def, handler) => registerTool(name, { title: ANNOTATIONS[name]?.title, annotations: ANNOTATIONS[name], ...def }, handler);
   server.registerTool = register;
@@ -474,7 +474,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   const checkText = (v) => {
     const s = v.summary || {};
     const head = v.kind === 'price'
-      ? (Object.entries(s.by_currency || {}).map(([cur, x]) => `cheapest in ${cur}: ${x.cheapest}`).join('; ') || 'no price found yet')
+      ? (Object.entries(s.by_currency || {}).map(([cur, x]) => `cheapest in ${cur}: ${x.cheapest}`).join('; ') || (v.status === 'done' ? 'no price found' : 'no price found yet'))
       : `accessible in ${s.accessible ?? 0} of ${s.checked ?? 0} countries`;
     const rows = v.countries.map((cc) => {
       const r = v.results[cc] || {};
@@ -484,7 +484,9 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       return `${cc}: ${what} · HTTP ${r.http_status ?? '?'} · ${(r.duration_ms / 1000).toFixed(1)} s · ${r.final_url || ''}${r.title ? ` · "${r.title}"` : ''}${r.screenshot_url ? ` · screenshot ${r.screenshot_url}` : ''}`;
     });
     const more = v.status === 'done' ? '' : `\n\nStill running (${v.done}/${v.total}). Call check_status with check_id "${v.check_id}" for the rest.`;
-    return text(clip(`${v.kind === 'price' ? 'Price check' : 'Access check'} of ${v.url}: ${head}\n\n${rows.join('\n')}${more}`));
+    const noPrice = v.kind === 'price' && v.status === 'done' && !Object.keys(s.by_currency || {}).length
+      ? '\n\nprice_check reads one product\'s price from schema.org data, price tags or itemprop="price", and this page has none of them. Pass selector (a CSS selector of the price) to read it from the page itself.' : '';
+    return text(clip(`${v.kind === 'price' ? 'Price check' : 'Access check'} of ${v.url}: ${head}\n\n${rows.join('\n')}${noPrice}${more || `\n\nCheck ID: ${v.check_id}`}`));
   };
   const checkInput = {
     url: z.string().url(),
@@ -542,24 +544,35 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       return `${k}: ${pageHead(x)} · title "${x.tags.title || ''}" · canonical ${x.tags.canonical || 'none'} · lang ${x.tags.lang || 'none'} · robots ${x.tags.robots || 'none'} · hreflang ${x.tags.hreflang.length}\n  ${x.issues.map((i) => `[${i.level}] ${i.text}`).join('\n  ')}`;
     }
     if (v.tool === 'cookies') return `${k}: ${x.cookies.length} cookies (${x.third_party} third party)\n${x.cookies.map((c) => `  ${c.name} @ ${c.domain} — ${c.third_party ? 'third party' : 'first party'}${c.owner ? ` (${c.owner})` : ''}, ${c.session ? 'session' : `${c.days} days`}`).join('\n')}`;
-    return `${x.label}: ${x.verdict ? `${x.verdict}${x.indicators?.length ? ` — ${x.indicators.join('; ')}` : ''} · ` : ''}${x.http_status != null ? `HTTP ${x.http_status} · ` : ''}${x.screenshot_url ? `screenshot ${x.screenshot_url}` : ''}`;
+    const b = v.tool === 'block-test' ? v.summary?.variants?.[k] : null;
+    return `${x.label}: ${b ? `${BLOCK_VERDICTS[b.verdict] || b.verdict}, saves ${b.saved_bytes} bytes (${Math.round(b.saved_ratio * 100)}%) · ` : ''}${x.verdict ? `${x.verdict}${x.indicators?.length ? ` — ${x.indicators.join('; ')}` : ''} · ` : ''}${x.http_status != null ? `HTTP ${x.http_status} · ` : ''}${x.screenshot_url ? `screenshot ${x.screenshot_url}` : ''}`;
   };
+  // An inline SVG's source can be missing (too big, or not readable).
+  const mediaLine = (x) => `${x.kind} ${x.width && x.height ? `${x.width}×${x.height}` : '?'} ${x.url || (x.svg ? `inline SVG (${x.svg.length} chars)` : 'inline, no URL')}${x.alt ? ` — ${x.alt}` : ''}`;
+  const BLOCK_VERDICTS = { same: 'looks the same', small_changes: 'small visible changes', changes_the_page: 'changes the page', unknown: 'could not be compared' };
+  const healthText = (r) => `${pageHead(r)}\n${r.issues.map((x) => `- [${x.level}] ${x.text}`).join('\n')}\n\nConsole:\n${r.console.map((m) => `- ${m.type}: ${m.text}`).join('\n') || '- nothing'}\n\nFailed requests:\n${r.failed_requests.map((x) => `- ${x.host} ${x.type} ${x.status ?? 'no answer'} ×${x.count}`).join('\n') || '- none'}${r.mixed_content.length ? `\n\nMixed content:\n${r.mixed_content.map((x) => `- ${x.tag} ${x.url}`).join('\n')}` : ''}`;
   const viewText = (v) => {
     const r = v.result;
-    if (v.tool === 'media' && v.summary) return `${v.results.page?.final_url || ''} · ${v.summary.matched} of ${v.summary.total_found}\n${v.summary.items.map((x) => `${x.kind} ${x.width && x.height ? `${x.width}×${x.height}` : '?'} ${x.url || `inline SVG (${x.svg.length} chars)`}${x.alt ? ` — ${x.alt}` : ''}`).join('\n')}`;
+    if (v.tool === 'media' && v.summary) return `${v.results.page?.final_url || ''} · ${v.summary.matched} of ${v.summary.total_found}\n${v.summary.items.map(mediaLine).join('\n')}`;
+    // Two page loads, one answer: what went wrong (page) and how fast it was (vitals).
+    if (v.tool === 'page-health' && v.results) {
+      const { page = {}, vitals = {} } = v.results;
+      const main = page.state !== 'done' ? `Page: ${page.state || 'queued'}` : page.error ? `Page: ${failedLine(page)}` : healthText(page);
+      const speed = vitals.state !== 'done' ? vitals.state || 'queued' : vitals.error ? failedLine(vitals) : Object.entries(vitals.vitals || {}).filter(([, x]) => x != null && typeof x !== 'object').map(([k, x]) => `${k} ${x}`).join(', ') || 'none measured';
+      return `${main}\n\nWeb Vitals: ${speed}${stillRunning(v)}`;
+    }
     if (!r) return `${v.order.map((k) => variantText(v, k)).join('\n')}${v.summary?.differs?.length ? `\nDiffers between countries: ${v.summary.differs.join(', ')}` : ''}${stillRunning(v)}`;
     if (r.state !== 'done') return `Still loading.${stillRunning(v)}`;
     if (r.error) return failedLine(r);
     if (v.tool === 'structured-data') return `${pageHead(r)}\nTypes: ${r.types.join(', ') || 'none'}\n${r.warnings.map((w) => `- [${w.level}] ${w.text}`).join('\n')}\n\nJSON-LD:\n${JSON.stringify(r.json_ld.map((j) => j.data ?? j))}\n\nMicrodata:\n${JSON.stringify(r.microdata)}\n\nOpen Graph: ${JSON.stringify(r.opengraph)}`;
     if (v.tool === 'tables') return `${pageHead(r)} · ${r.tables.length} tables\n\n${r.tables.slice(0, 5).map((t) => `## ${t.caption || `Table ${t.index + 1}`} (${t.row_count}×${t.column_count}, ${t.selector})\n${[t.columns, ...t.rows.slice(0, 60)].map(csvRow).join('\n')}${t.row_count > 60 ? `\n… ${t.row_count - 60} more rows (call the API with "format": "csv")` : ''}`).join('\n\n')}`;
-    if (v.tool === 'media') return `${pageHead(r)} · ${r.matched} of ${r.total_found}\n${r.items.map((i) => `${i.kind} ${i.width && i.height ? `${i.width}×${i.height}` : '?'} ${i.url || `inline SVG (${i.svg.length} chars)`}${i.alt ? ` — ${i.alt}` : ''}`).join('\n')}`;
+    if (v.tool === 'media') return `${pageHead(r)} · ${r.matched} of ${r.total_found}\n${r.items.map(mediaLine).join('\n')}`;
     if (v.tool === 'hidden-api') {
       const found = r.found ? `Where "${r.find}" is:\n${r.found.map((h) => `- ${h.source === 'embedded' ? h.name : h.url} ${h.path} = ${JSON.stringify(h.value)}`).join('\n') || '- not found in any JSON'}\n\n` : '';
       const first = r.requests.find((c) => c.json !== undefined)?.json ?? r.embedded[0]?.json ?? null;
       return `${pageHead(r)}\n${found}JSON requests:\n${r.requests.filter((c) => c.is_json).map((c) => `- ${c.method} ${c.url} → ${c.status} (${c.bytes} bytes)`).join('\n') || '- none'}\n\nEmbedded:\n${r.embedded.map((e) => `- ${e.name} (${e.source}, ${e.bytes} bytes)`).join('\n') || '- none'}\n\nFirst JSON:\n${JSON.stringify(first).slice(0, 8000)}`;
     }
     if (v.tool === 'linked-files') return `${pageHead(r)} · ${r.files.length} files\n${r.files.map((x) => `- ${x.type} ${x.url}${x.text ? ` — ${x.text}` : ''}`).join('\n')}`;
-    if (v.tool === 'page-health') return `${pageHead(r)}\n${r.issues.map((x) => `- [${x.level}] ${x.text}`).join('\n')}\n\nConsole:\n${r.console.map((m) => `- ${m.type}: ${m.text}`).join('\n') || '- nothing'}\n\nFailed requests:\n${r.failed_requests.map((x) => `- ${x.host} ${x.type} ${x.status ?? 'no answer'} ×${x.count}`).join('\n') || '- none'}${r.mixed_content.length ? `\n\nMixed content:\n${r.mixed_content.map((x) => `- ${x.tag} ${x.url}`).join('\n')}` : ''}`;
     if (v.tool === 'security-headers') return `Grade ${r.grade} · HTTP ${r.http_status} · ${r.final_url}\n${r.chain.length > 1 ? `Redirects: ${r.chain.map((c) => `${c.url} (${c.status ?? c.error})`).join(' → ')}\n` : ''}${r.items.map((x) => `- [${x.status}] ${x.name}: ${x.text}`).join('\n')}`;
     if (v.tool === 'page-weight') return `${pageHead(r)} · ${r.transfer_bytes} bytes in ${r.requests} requests (without images/fonts/video: ${r.without_images_fonts_media}; third parties: ${r.third_party_bytes})\nBy type: ${Object.entries(r.by_type).map(([t, x]) => `${t} ${x.transfer_bytes}`).join(', ')}\nBy host: ${r.by_host.slice(0, 10).map((h) => `${h.host} ${h.transfer_bytes}`).join(', ')}\nBiggest: ${r.biggest.slice(0, 8).map((x) => `${x.url} (${x.transfer_bytes})`).join(', ')}\n1,000 views via residential proxy (USD): ${JSON.stringify(r.cost_per_1000_views_usd)}`;
     if (v.tool === 'broken-links') return `${pageHead(r)} · ${r.broken} broken, ${r.redirected} redirected, ${r.checked}/${r.total} checked\n${r.links.filter((x) => x.error || x.status >= 400 || (x.final_url && x.final_url !== x.url)).map((x) => `- ${x.error || x.status} ${x.url}${x.final_url && x.final_url !== x.url ? ` → ${x.final_url}` : ''}${x.texts.length ? ` ("${x.texts[0]}")` : ''}`).join('\n') || '- no broken or redirected links'}`;
@@ -568,7 +581,8 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
     if (v.tool === 'trackers') return `${pageHead(r)} · ${r.third_party_hosts} third-party hosts, ${r.third_party_cookies} third-party cookies\n${r.third_party.map((h) => `- ${h.host}: ${h.category}, ${h.requests} requests`).join('\n')}`;
     return JSON.stringify(r).slice(0, MAX_TEXT);
   };
-  const pageText = (v) => text(clip(viewText(v)));
+  // A finished run's ID too: page_tool_status reads it again while it is kept.
+  const pageText = (v) => text(`${clip(viewText(v))}${v.run_id && v.status === 'done' ? `\n\nRun ID: ${v.run_id}` : ''}`);
   server.registerTool('structured_data', {
     description: 'A page\'s schema.org structured data (JSON-LD, microdata, RDFa) and Open Graph / Twitter tags, read in a real browser after JavaScript ran, with what Google\'s rich results require that is missing.',
     inputSchema: pageInput,
@@ -750,7 +764,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       return fail(`Agent run ${id} ${job.status}${job.error ? `: ${job.error}` : ''}.${hint}`);
     }
     const u = r.usage || {};
-    const facts = [`status: ${r.status}`, r.steps != null && `steps: ${r.steps}`, r.duration_s != null && `duration: ${Math.round(r.duration_s)} s`,
+    const facts = [`job_id: ${id}`, `status: ${r.status}`, r.steps != null && `steps: ${r.steps}`, r.duration_s != null && `duration: ${Math.round(r.duration_s)} s`,
       u.input_tokens != null && `tokens: ${u.input_tokens} in, ${u.output_tokens ?? 0} out`, u.cost_usd != null && `LLM cost: $${Number(u.cost_usd).toFixed(4)}`,
       `agent: ${r.sdk} ${r.sdk_version || ''}`.trim(), r.model && `model: ${r.model}`, r.session_id && `session: ${r.session_id} (its recording is in the dashboard, Sessions)`, r.error && `error: ${r.error}`].filter(Boolean);
     const answer = typeof r.answer === 'string' ? r.answer : JSON.stringify(r.answer, null, 2);

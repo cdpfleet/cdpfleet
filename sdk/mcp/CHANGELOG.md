@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 — 2026-12-14
+
+- `extract_media` no longer fails on a page with an inline SVG whose source isn't available.
+- `page_health` returns its findings and Web Vitals (they were missing), and no longer counts the proxy's own 407s.
+- `block_test` says whether the page looks the same without each kind of request, and what it saves.
+- Finished checks, page tool runs and agent runs print their ID; `price_check` says what to do when it finds no price.
+
 ## 0.5.1 — 2026-12-13
 
 - Every tool has a title and safety hints (MCP tool annotations): whether it only reads, can change or delete
