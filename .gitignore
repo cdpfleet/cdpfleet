@@ -6,3 +6,17 @@ target/
 bin/
 obj/
 *.log
+
+# --- Local agent tooling & knowledge — NOT part of this public, generated repo ---
+# Created locally 2026-12-13 by a multi-agent scaffolder; these quote prompts,
+# commands and filenames and must never be published. Durable copy of these rules
+# lives in BrowserFarmMain scripts/public-repo/.gitignore (the export source).
+.agent-memory.toml
+.claude/
+.codex/
+.gemini/
+.opencode/
+AGENTS.md
+CLAUDE.md
+docs/ai/
+cron/
