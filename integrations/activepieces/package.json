@@ -1,0 +1,29 @@
+{
+  "name": "@cdpfleet/piece-cdpfleet",
+  "version": "0.0.1",
+  "description": "Activepieces piece for cdpfleet: read, screenshot and check web pages in real browsers, and start flows when a page changes",
+  "license": "MIT",
+  "homepage": "https://cdpfleet.com/docs/functions",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cdpfleet/cdpfleet.git",
+    "directory": "integrations/activepieces"
+  },
+  "type": "commonjs",
+  "main": "./dist/src/index.js",
+  "types": "./dist/src/index.d.ts",
+  "dependencies": {
+    "@activepieces/pieces-common": "workspace:*",
+    "@activepieces/pieces-framework": "workspace:*",
+    "@activepieces/core-piece-types": "workspace:*",
+    "@activepieces/core-utils": "workspace:*"
+  },
+  "devDependencies": {
+    "tslib": "^2.3.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.lib.json && cp package.json dist/",
+    "bundle": "node ../../../../dist/packages/cli/src/index.js pieces bundle",
+    "lint": "eslint 'src/**/*.ts'"
+  }
+}
