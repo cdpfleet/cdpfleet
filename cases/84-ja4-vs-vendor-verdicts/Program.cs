@@ -13,7 +13,7 @@ using var http = new HttpClient();
 http.DefaultRequestHeaders.Add("x-api-key", key);
 using var playwright = await Playwright.CreateAsync();
 
-// The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.52 client, so it's left out).
+// The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.64 client, so it's left out).
 var setups = new (string Id, string Name, string Engine, IBrowserType Type, JsonNode Headless)[]
 {
     ("chrome_headful", "Chrome, headful", "chrome", playwright.Chromium, false),

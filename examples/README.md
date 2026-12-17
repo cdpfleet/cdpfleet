@@ -25,7 +25,7 @@ Complete programs in Node.js, Python, Java, C# and Go. Each one launches a brows
   - [Camoufox: pinned version, macOS persona, no images](recipes/camoufox-lean-persona)
   - [Short-lived sessions for burst jobs](recipes/burst-timeouts)
   - [Camoufox with a fixed screen and window](recipes/camoufox-fixed-screen)
-  - [Rebrowser with the Playwright 1.52 client](recipes/rebrowser)
+  - [Rebrowser with the Playwright 1.64 client](recipes/rebrowser)
   - [Microsoft Edge, beta channel](recipes/edge-beta)
   - [Brave with Shields on](recipes/brave)
   - [Camoufox as a Windows laptop with Intel graphics](recipes/camoufox-intel-laptop)

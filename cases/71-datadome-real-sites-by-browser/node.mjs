@@ -6,7 +6,7 @@ import { chromium, firefox, webkit } from 'playwright';
 const KEY = process.env.CDPFLEET_API_KEY;
 const RUN = randomBytes(3).toString('hex');
 const SITES = process.env.LAB_SITES_DATADOME.split(',').map((url, i) => ({ site: String.fromCharCode(65 + i), url }));
-// Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.52, so it's left out).
+// Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.64, so it's left out).
 const SETUPS = [
   ['chrome_headful', 'Chrome, headful', 'chrome', chromium, false],
   ['chrome_headless', 'Chrome, headless', 'chrome', chromium, 'new'],

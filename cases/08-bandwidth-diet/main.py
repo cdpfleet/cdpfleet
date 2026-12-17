@@ -40,10 +40,19 @@ def measure(browser, label, block):
 
     page.on("requestfinished", finished)
     page.on("requestfailed", lambda req: stats.__setitem__("blocked", stats["blocked"] + 1))
-    t = time.time()
     # DOM ready, then a fixed 5 s for the rest to arrive: the same window for every variant
-    # ('load' can wait forever on a blocked video).
-    page.goto(PAGE, wait_until="domcontentloaded", timeout=90000)
+    # ('load' can wait forever on a blocked video). A rotating proxy refuses a tunnel now and then
+    # (ERR_TUNNEL_CONNECTION_FAILED): nothing loaded, so reset the counts and try again, up to 5 times.
+    for attempt in range(1, 6):
+        stats.update(bytes=0, requests=0, blocked=0)
+        t = time.time()
+        try:
+            page.goto(PAGE, wait_until="domcontentloaded", timeout=90000)
+            break
+        except Exception as err:
+            if attempt == 5 or "ERR_TUNNEL_CONNECTION_FAILED" not in str(err):
+                raise
+            page.wait_for_timeout(2000)
     ready_ms = round((time.time() - t) * 1000)
     page.wait_for_timeout(5000)
     title = page.title()

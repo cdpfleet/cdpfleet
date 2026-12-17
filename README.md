@@ -1,5 +1,7 @@
 # cdpfleet — cloud browsers for Playwright: examples, cases and API docs
 
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/cdpfleet/cdpfleet)
+
 **Real browsers in the cloud, driven with Playwright.** One HTTPS call launches a remote browser — Chrome, Edge, Brave, Opera, Chromium, Firefox, Camoufox, WebKit, Patchright, Rebrowser and more, headless or headful — and returns a WebSocket URL. Connect with Playwright from **Node.js, Python, Java, C# or Go** and drive it like a local browser: web scraping, end-to-end testing, browser automation, fingerprint and proxy work, at scale and metered per second.
 
 This repository holds runnable examples, real-world cases, starter templates and the API reference. Full documentation: **[cdpfleet.com/docs](https://cdpfleet.com/docs)**.
@@ -43,9 +45,25 @@ The same in [Python, Java, C# and Go](examples/quickstart). Get an API key in th
 
 Optional client libraries that launch, connect your own Playwright, retry when the fleet is busy and handle keep_alive — Node.js, Python, Java, C# and Go — plus an MCP server that lets Claude, Cursor or Codex drive a real browser: see [sdk/](sdk). The [code builder](https://cdpfleet.com/docs/builder) writes SDK or plain-Playwright code for any browser.
 
+### MCP server: source in [sdk/mcp](sdk/mcp)
+
+The MCP server is implemented in this repository with the official `@modelcontextprotocol/sdk` and published on npm as [`cdpfleet-mcp`](https://www.npmjs.com/package/cdpfleet-mcp). It runs on your computer over stdio:
+
+```json
+{ "mcpServers": { "cdpfleet": { "command": "npx", "args": ["-y", "cdpfleet-mcp"], "env": { "CDPFLEET_API_KEY": "your key" } } } }
+```
+
+| File | What |
+|---|---|
+| [sdk/mcp/src/server.js](sdk/mcp/src/server.js) | Entry point: the stdio server behind the `cdpfleet-mcp` command |
+| [sdk/mcp/src/tools.js](sdk/mcp/src/tools.js) | The `McpServer` and all its tools |
+| [sdk/mcp/src/http.js](sdk/mcp/src/http.js) | The same tools over Streamable HTTP, hosted at `https://cdpfleet.com/mcp` |
+
+The tools launch and drive a remote browser (`launch_browser`, `navigate`, `snapshot`, `click`, `type`, `screenshot`), read pages without one (`scrape`, `screenshot_url`, `pdf_url`, `geo_compare`), and check them for problems (`page_health`). Setup and the full list: [sdk/mcp/README.md](sdk/mcp/README.md).
+
 ## Good to know
 
-- **Playwright or CDP.** Use `browserType.connect(wsUrl)` with the Playwright client of the same minor version as the server — **1.60** (1.52 for Rebrowser). Or launch a Chromium-based browser with `"cdp": true` and connect **Puppeteer**, `connectOverCDP()` or any CDP client to the returned `cdpUrl` ([docs/cdp.md](docs/cdp.md)).
+- **Playwright or CDP.** Use `browserType.connect(wsUrl)` with the Playwright client of the same minor version as the server — **1.60** (1.64 for Rebrowser). Or launch a Chromium-based browser with `"cdp": true` and connect **Puppeteer**, `connectOverCDP()` or any CDP client to the returned `cdpUrl` ([docs/cdp.md](docs/cdp.md)).
 - **Start free.** The Community plan gives 2 threads with 60 browser-minutes each per day, sessions up to 15 minutes and proxies included — [sign up free](https://cdpfleet.com/app#sign-up). Paid plans from $7.50/month: [pricing](https://cdpfleet.com/docs/pricing), [Community vs paid](https://cdpfleet.com/upgrade).
 - **Proxies.** Pass yours as `proxy`, or use ours: `"proxy": "cdpfleet-resi-country-us"` — residential IPs by country and sticky session, 4 price tiers from $0.50/GB (mix them per host with `proxy_rules`), $5 free credit. Send none and the free, shared Community proxy is used. See [docs/proxies.md](docs/proxies.md).
 - **Try it live.** The dashboard's code generator launches any browser on a start page straight into a live view you control — the same settings are one click away as code. Over the API it's `"start_url"` ([docs/live-view.md](docs/live-view.md#launch-interactive)).

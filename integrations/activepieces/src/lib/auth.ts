@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { PieceAuth } from '@activepieces/pieces-framework';
 import { cdpfleetApi } from './common/client';
 
@@ -10,7 +9,7 @@ export const cdpfleetAuth = PieceAuth.SecretText({
   required: true,
   validate: async ({ auth }) => {
     try {
-      await cdpfleetApi.request({ apiKey: auth, method: HttpMethod.GET, path: '/me' });
+      await cdpfleetApi.request({ apiKey: auth, method: 'GET', path: '/me' });
       return { valid: true };
     } catch (error) {
       return { valid: false, error: (error as Error).message };

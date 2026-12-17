@@ -41,10 +41,21 @@ async function measure(label, block) {
   };
   page.on('requestfinished', count);
   page.on('requestfailed', () => { blocked++; });
-  const t = Date.now();
   // DOM ready, then a fixed 5 s for the rest to arrive: the same window for every variant
-  // ('load' can wait forever on a blocked video).
-  await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 90000 });
+  // ('load' can wait forever on a blocked video). A rotating proxy refuses a tunnel now and then
+  // (ERR_TUNNEL_CONNECTION_FAILED): nothing loaded, so reset the counts and try again, up to 5 times.
+  let t;
+  for (let attempt = 1; ; attempt++) {
+    bytes = 0; requests = 0; blocked = 0;
+    t = Date.now();
+    try {
+      await page.goto(PAGE, { waitUntil: 'domcontentloaded', timeout: 90000 });
+      break;
+    } catch (err) {
+      if (attempt === 5 || !err.message.includes('ERR_TUNNEL_CONNECTION_FAILED')) throw err;
+      await page.waitForTimeout(2000);
+    }
+  }
   const readyMs = Date.now() - t;
   await page.waitForTimeout(5000);
   const title = await page.title();

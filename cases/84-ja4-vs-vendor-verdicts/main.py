@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 KEY = os.environ["CDPFLEET_API_KEY"]
 RUN = secrets.token_hex(3)
-# The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.52 client, so it's left out).
+# The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.64 client, so it's left out).
 SETUPS = [
     ("chrome_headful", "Chrome, headful", "chrome", "chromium", False),
     ("chrome_headless", "Chrome, headless", "chrome", "chromium", "new"),

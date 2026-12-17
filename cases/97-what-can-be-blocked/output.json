@@ -1,0 +1,412 @@
+{
+  "measured_at": "2026-12-15",
+  "browser": "chrome 159.0.8154.58",
+  "viewport": "1366x900",
+  "pages": [
+    {
+      "kind": "news front page",
+      "url": "https://www.theguardian.com/international",
+      "status": 200,
+      "title": "Latest news, sport and opinion from the Guardian",
+      "requests": 72,
+      "bytes": 1457173,
+      "by_category": {
+        "images": {
+          "requests": 35,
+          "bytes": 534760
+        },
+        "fonts": {
+          "requests": 5,
+          "bytes": 88355
+        },
+        "media": {
+          "requests": 1,
+          "bytes": 397180
+        },
+        "trackers": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "stylesheets": {
+          "requests": 0,
+          "bytes": 0
+        }
+      },
+      "again": {
+        "bytes": 1431601,
+        "diff": 0.1088
+      },
+      "blocked": {
+        "images": {
+          "requests": 50,
+          "failed": 36,
+          "bytes": 659557,
+          "saved_bytes": 797616,
+          "saved_ratio": 0.547,
+          "diff": 0.1808,
+          "verdict": "changes the page"
+        },
+        "fonts": {
+          "requests": 42,
+          "failed": 19,
+          "bytes": 636282,
+          "saved_bytes": 820891,
+          "saved_ratio": 0.563,
+          "diff": 0.1238,
+          "verdict": "changes the page"
+        },
+        "media": {
+          "requests": 55,
+          "failed": 3,
+          "bytes": 907377,
+          "saved_bytes": 549796,
+          "saved_ratio": 0.377,
+          "diff": 0,
+          "verdict": "same"
+        },
+        "trackers": {
+          "requests": 83,
+          "failed": 0,
+          "bytes": 1590792,
+          "saved_bytes": -133619,
+          "saved_ratio": -0.092,
+          "diff": 0.1106,
+          "verdict": "changes the page"
+        },
+        "stylesheets": {
+          "requests": 67,
+          "failed": 1,
+          "bytes": 1015043,
+          "saved_bytes": 442130,
+          "saved_ratio": 0.303,
+          "diff": 0.1088,
+          "verdict": "changes the page"
+        }
+      }
+    },
+    {
+      "kind": "docs page",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTML",
+      "status": 200,
+      "title": "HTML: HyperText Markup Language | MDN",
+      "requests": 57,
+      "bytes": 430439,
+      "by_category": {
+        "images": {
+          "requests": 7,
+          "bytes": 8850
+        },
+        "fonts": {
+          "requests": 3,
+          "bytes": 253204
+        },
+        "media": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "trackers": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "stylesheets": {
+          "requests": 17,
+          "bytes": 31216
+        }
+      },
+      "again": {
+        "bytes": 541730,
+        "diff": 0.0033
+      },
+      "blocked": {
+        "images": {
+          "requests": 57,
+          "failed": 17,
+          "bytes": 429538,
+          "saved_bytes": 901,
+          "saved_ratio": 0.002,
+          "diff": 0.0043,
+          "verdict": "same"
+        },
+        "fonts": {
+          "requests": 68,
+          "failed": 3,
+          "bytes": 288933,
+          "saved_bytes": 141506,
+          "saved_ratio": 0.329,
+          "diff": 0.1119,
+          "verdict": "changes the page"
+        },
+        "media": {
+          "requests": 70,
+          "failed": 0,
+          "bytes": 448988,
+          "saved_bytes": -18549,
+          "saved_ratio": -0.043,
+          "diff": 0.0033,
+          "verdict": "same"
+        },
+        "trackers": {
+          "requests": 71,
+          "failed": 0,
+          "bytes": 542098,
+          "saved_bytes": -111659,
+          "saved_ratio": -0.259,
+          "diff": 0.0033,
+          "verdict": "same"
+        },
+        "stylesheets": {
+          "requests": 43,
+          "failed": 17,
+          "bytes": 380553,
+          "saved_bytes": 49886,
+          "saved_ratio": 0.116,
+          "diff": 0.144,
+          "verdict": "changes the page"
+        }
+      }
+    },
+    {
+      "kind": "Wikipedia article",
+      "url": "https://en.wikipedia.org/wiki/Web_scraping",
+      "status": 200,
+      "title": "Web scraping - Wikipedia",
+      "requests": 32,
+      "bytes": 491665,
+      "by_category": {
+        "images": {
+          "requests": 19,
+          "bytes": 95245
+        },
+        "fonts": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "media": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "trackers": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "stylesheets": {
+          "requests": 2,
+          "bytes": 29771
+        }
+      },
+      "again": {
+        "bytes": 499383,
+        "diff": 0
+      },
+      "blocked": {
+        "images": {
+          "requests": 14,
+          "failed": 23,
+          "bytes": 398734,
+          "saved_bytes": 92931,
+          "saved_ratio": 0.189,
+          "diff": 0.0031,
+          "verdict": "same"
+        },
+        "fonts": {
+          "requests": 36,
+          "failed": 0,
+          "bytes": 500340,
+          "saved_bytes": -8675,
+          "saved_ratio": -0.018,
+          "diff": 0,
+          "verdict": "same"
+        },
+        "media": {
+          "requests": 36,
+          "failed": 0,
+          "bytes": 500349,
+          "saved_bytes": -8684,
+          "saved_ratio": -0.018,
+          "diff": 0.0001,
+          "verdict": "same"
+        },
+        "trackers": {
+          "requests": 37,
+          "failed": 0,
+          "bytes": 502836,
+          "saved_bytes": -11171,
+          "saved_ratio": -0.023,
+          "diff": 0,
+          "verdict": "same"
+        },
+        "stylesheets": {
+          "requests": 11,
+          "failed": 2,
+          "bytes": 395032,
+          "saved_bytes": 96633,
+          "saved_ratio": 0.197,
+          "diff": 0.1114,
+          "verdict": "changes the page"
+        }
+      }
+    },
+    {
+      "kind": "shop category page",
+      "url": "https://www.ikea.com/us/en/cat/chairs-fu002/",
+      "status": 200,
+      "title": "Tables & Chairs - IKEA",
+      "requests": 192,
+      "bytes": 1734908,
+      "by_category": {
+        "images": {
+          "requests": 23,
+          "bytes": 230929
+        },
+        "fonts": {
+          "requests": 2,
+          "bytes": 24244
+        },
+        "media": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "trackers": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "stylesheets": {
+          "requests": 36,
+          "bytes": 255089
+        }
+      },
+      "again": {
+        "bytes": 1952550,
+        "diff": 0
+      },
+      "blocked": {
+        "images": {
+          "requests": 2,
+          "failed": 2,
+          "bytes": 7584,
+          "saved_bytes": 1727324,
+          "saved_ratio": 0.996,
+          "diff": 0.6575,
+          "verdict": "changes the page"
+        },
+        "fonts": {
+          "requests": 202,
+          "failed": 3,
+          "bytes": 2593277,
+          "saved_bytes": -858369,
+          "saved_ratio": -0.495,
+          "diff": 0.0044,
+          "verdict": "same"
+        },
+        "media": {
+          "requests": 194,
+          "failed": 3,
+          "bytes": 1833317,
+          "saved_bytes": -98409,
+          "saved_ratio": -0.057,
+          "diff": 0,
+          "verdict": "same"
+        },
+        "trackers": {
+          "requests": 201,
+          "failed": 1,
+          "bytes": 2608861,
+          "saved_bytes": -873953,
+          "saved_ratio": -0.504,
+          "diff": 0,
+          "verdict": "same"
+        },
+        "stylesheets": {
+          "requests": 156,
+          "failed": 37,
+          "bytes": 2240715,
+          "saved_bytes": -505807,
+          "saved_ratio": -0.292,
+          "diff": 0.5389,
+          "verdict": "changes the page"
+        }
+      }
+    },
+    {
+      "kind": "scraping sandbox",
+      "url": "https://books.toscrape.com/",
+      "status": 200,
+      "title": "All products | Books to Scrape - Sandbox",
+      "requests": 30,
+      "bytes": 349723,
+      "by_category": {
+        "images": {
+          "requests": 20,
+          "bytes": 190039
+        },
+        "fonts": {
+          "requests": 1,
+          "bytes": 44288
+        },
+        "media": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "trackers": {
+          "requests": 0,
+          "bytes": 0
+        },
+        "stylesheets": {
+          "requests": 3,
+          "bytes": 36859
+        }
+      },
+      "again": {
+        "bytes": 349764,
+        "diff": 0
+      },
+      "blocked": {
+        "images": {
+          "requests": 10,
+          "failed": 23,
+          "bytes": 159718,
+          "saved_bytes": 190005,
+          "saved_ratio": 0.543,
+          "diff": 0.0633,
+          "verdict": "changes the page"
+        },
+        "fonts": {
+          "requests": 29,
+          "failed": 3,
+          "bytes": 305542,
+          "saved_bytes": 44181,
+          "saved_ratio": 0.126,
+          "diff": 0.0028,
+          "verdict": "same"
+        },
+        "media": {
+          "requests": 30,
+          "failed": 1,
+          "bytes": 349690,
+          "saved_bytes": 33,
+          "saved_ratio": 0,
+          "diff": 0,
+          "verdict": "same"
+        },
+        "trackers": {
+          "requests": 30,
+          "failed": 1,
+          "bytes": 349710,
+          "saved_bytes": 13,
+          "saved_ratio": 0,
+          "diff": 0,
+          "verdict": "same"
+        },
+        "stylesheets": {
+          "requests": 26,
+          "failed": 4,
+          "bytes": 268636,
+          "saved_bytes": 81087,
+          "saved_ratio": 0.232,
+          "diff": 0.3325,
+          "verdict": "changes the page"
+        }
+      }
+    }
+  ]
+}

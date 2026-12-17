@@ -7,6 +7,8 @@ export interface CdpfleetOptions {
   apiUrl?: string;
   /** Seconds `launch` keeps retrying 503/429 (default 120). */
   maxWait?: number;
+  /** Playwright major.minor for the fleet to serve (launch field playwright_client); default: the installed one; null: the fleet's default. */
+  playwrightClient?: string | null;
 }
 
 /** Launch options: passed to the API unchanged. See https://cdpfleet.com/docs/builder */
@@ -42,6 +44,8 @@ export class Session {
   readonly weight: number;
   readonly expiresAt: string;
   readonly keepAlive: boolean;
+  /** The Playwright major.minor this browser's server speaks (e.g. "1.60"); connect() needs a client of that version. */
+  readonly playwrightVersion: string;
   readonly raw: Record<string, unknown>;
   connect(browserType: BrowserType, options?: ConnectOptions): Promise<Browser>;
   connectOverCDP(browserType: BrowserType, options?: ConnectOverCDPOptions): Promise<Browser>;

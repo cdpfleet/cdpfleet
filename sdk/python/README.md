@@ -1,7 +1,10 @@
 # cdpfleet
 
 Launch real remote browsers on [cdpfleet](https://cdpfleet.com) and drive them with your own
-Playwright. No dependencies: bring your own `playwright` so you control the client version.
+Playwright. No dependencies: bring your own `playwright` so you control the client version. `launch()` asks the fleet for
+a server of your installed Playwright's version (`playwright_client`), so `connect()` matches it;
+`session.playwright_version` says what was started. A version a browser can't serve raises
+`unsupported_playwright_version` at launch; a mismatch at connect raises `CdpfleetError` `playwright_version_mismatch` naming the version to install. CDP works with any version.
 
 ```sh
 pip install cdpfleet playwright

@@ -1,51 +1,49 @@
-import { HttpMethod, httpClient } from '@activepieces/pieces-common';
-
 const BASE_URL = 'https://cdpfleet.com/v1';
+const TIMEOUT_MS = 120_000;
 
+// Plain fetch on purpose: the shared httpClient in pieces-common sets NODE_TLS_REJECT_UNAUTHORIZED=0, and these
+// requests carry the user's API key.
 async function request<T>({ apiKey, method, path, body, file }: RequestParams): Promise<T> {
+  let response: Response;
+  let bytes: Buffer;
   try {
-    const response = await httpClient.sendRequest<T>({
+    response = await fetch(`${BASE_URL}${path}`, {
       method,
-      url: `${BASE_URL}${path}`,
-      headers: { 'x-api-key': apiKey.trim() },
-      ...(body ? { body } : {}),
-      ...(file ? { responseType: 'arraybuffer' } : {}),
-      timeout: 120_000,
+      headers: { 'x-api-key': apiKey.trim(), ...(body ? { 'content-type': 'application/json' } : {}) },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     });
-    return response.body;
-  } catch (error) {
-    throw new Error(readMessage(error) ?? 'Could not reach cdpfleet. Try again.');
+    bytes = Buffer.from(await response.arrayBuffer());
+  } catch {
+    throw new Error('Could not reach cdpfleet. Try again.');
   }
+  if (!response.ok) {
+    throw new Error(readMessage(response.status, bytes));
+  }
+  if (file) {
+    return bytes as T;
+  }
+  return (bytes.length ? JSON.parse(bytes.toString('utf8')) : undefined) as T;
 }
 
-// The API answers errors as {error, message}; a file request gets that JSON as bytes.
-function readMessage(error: unknown): string | undefined {
-  const response = (error as { response?: { status?: number; body?: unknown } }).response;
-  if (!response) {
-    return undefined;
-  }
-  if (response.status === 401) {
+// The API answers errors as {error, message}, also when a file was asked for.
+function readMessage(status: number, bytes: Buffer): string {
+  if (status === 401) {
     return 'The API key is not valid. Copy it again from your cdpfleet dashboard.';
   }
-  let body = response.body;
   try {
-    if (Buffer.isBuffer(body) || body instanceof ArrayBuffer) {
-      body = JSON.parse(Buffer.from(body as ArrayBuffer).toString('utf8'));
-    } else if (typeof body === 'string') {
-      body = JSON.parse(body);
-    }
+    const { message, error } = JSON.parse(bytes.toString('utf8')) as { message?: string; error?: string };
+    return message ?? error ?? `cdpfleet answered with status ${status}`;
   } catch {
-    body = undefined;
+    return `cdpfleet answered with status ${status}`;
   }
-  const { message, error: code } = (body ?? {}) as { message?: string; error?: string };
-  return message ?? code ?? `cdpfleet answered with status ${response.status}`;
 }
 
 export const cdpfleetApi = { request };
 
 type RequestParams = {
   apiKey: string;
-  method: HttpMethod;
+  method: 'GET' | 'POST' | 'DELETE';
   path: string;
   body?: Record<string, unknown>;
   file?: boolean;

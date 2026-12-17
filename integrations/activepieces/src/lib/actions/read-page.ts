@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { Property, createAction } from '@activepieces/pieces-framework';
 import { cdpfleetAuth } from '../auth';
 import { cdpfleetApi } from '../common/client';
@@ -37,7 +36,7 @@ export const readPage = createAction({
     const { format } = propsValue;
     const page = await cdpfleetApi.request<Record<string, unknown>>({
       apiKey: auth.secret_text,
-      method: HttpMethod.POST,
+      method: 'POST',
       path: '/functions/scrape',
       body: { ...pageBody(propsValue), formats: [format, 'links'] },
     });

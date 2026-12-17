@@ -37,10 +37,21 @@ public class Main {
     };
     page.onRequestFinished(count);
     page.onRequestFailed(req -> counts[1]++);
-    long t = System.currentTimeMillis();
     // DOM ready, then a fixed 5 s for the rest to arrive: the same window for every variant
-    // ('load' can wait forever on a blocked video).
-    page.navigate(PAGE, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(90000));
+    // ('load' can wait forever on a blocked video). A rotating proxy refuses a tunnel now and then
+    // (ERR_TUNNEL_CONNECTION_FAILED): nothing loaded, so reset the counts and try again, up to 5 times.
+    long t;
+    for (int attempt = 1; ; attempt++) {
+      bytes[0] = 0; counts[0] = 0; counts[1] = 0;
+      t = System.currentTimeMillis();
+      try {
+        page.navigate(PAGE, new Page.NavigateOptions().setWaitUntil(WaitUntilState.DOMCONTENTLOADED).setTimeout(90000));
+        break;
+      } catch (PlaywrightException err) {
+        if (attempt == 5 || !err.getMessage().contains("ERR_TUNNEL_CONNECTION_FAILED")) throw err;
+        page.waitForTimeout(2000);
+      }
+    }
     long readyMs = System.currentTimeMillis() - t;
     page.waitForTimeout(5000);
     String title = page.title();

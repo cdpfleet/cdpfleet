@@ -1,4 +1,4 @@
-// dotnet add package Microsoft.Playwright --version 1.52.0
+// dotnet add package Microsoft.Playwright --version 1.64.1
 // Browsers run on cdpfleet, so no `playwright install` is needed.
 using System.Net.Http.Json;
 using System.Text;

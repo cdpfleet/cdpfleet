@@ -3,7 +3,7 @@
 One small API, the same shape in Node.js, Python, Java, C# and Go. The SDKs wrap the
 public HTTP API; they never bundle Playwright — the caller passes their own Playwright
 browser type (`chromium`, `firefox`, `webkit`) so they keep control of the client version
-(Rebrowser needs Playwright 1.52, everything else 1.60). No dependencies beyond the
+(Rebrowser needs Playwright 1.64, everything else 1.60). No dependencies beyond the
 standard library (Java: Gson, which Playwright for Java already depends on).
 
 ## Client: `Cdpfleet`
@@ -15,11 +15,13 @@ Constructor options (all optional):
 | `starterUrl` | `https://starter.cdpfleet.com` | launches |
 | `apiUrl` | `https://cdpfleet.com` | account API |
 | `maxWait` | 120 s | how long `launch` keeps retrying |
+| `playwrightClient` | the installed Playwright's major.minor | sent as `playwright_client` on launches without `cdp: true`, so the fleet starts a server of that version; `null` = the fleet's default |
 
 Methods:
 - `launch(browser, options) → Session` — `POST {starterUrl}/{browser}/session` with header
   `x-api-key` and JSON body = `options` (passed through untouched, e.g. `proxy`, `headless`,
-  `cdp`, `keep_alive`, `record`, `proxy_rules`, Camoufox options). Retries until `maxWait` on
+  `cdp`, `keep_alive`, `record`, `proxy_rules`, Camoufox options), plus `playwright_client` from
+  `playwrightClient` when `cdp` isn't `true` and the options don't set it. Retries until `maxWait` on
   network errors, 503, and 429 except `daily_quota_exhausted` / `hourly_quota_exhausted`; waits
   `Retry-After` seconds when given, else 1, 2, 4, 8, 10, 10 … s (+ up to 0.5 s jitter). Any other
   non-200 → `CdpfleetError` with `status`, `code` (body `error`), `message`, `body`.
@@ -34,13 +36,18 @@ Methods:
 
 Fields: `id` (`sessionId`), `wsUrl`, `cdpUrl` (null unless launched with `cdp: true`),
 `browserName` (`browser`), `resourceClass`, `weight`, `expiresAt`, `keepAlive` (from the
-launch options), `raw` (the full launch response).
+launch options), `playwrightVersion` (major.minor of `playwright_version`; without it `1.64` for rebrowser,
+else `1.60`), `raw` (the full launch response).
 
 Methods:
 - `connect(browserType, options?) → Browser` — `browserType.connect(wsUrl, { headers: { 'x-api-key': key }, ...options })`.
   Remembers the browser. Call again after a disconnect to re-attach to a `keep_alive` session.
   If the connect fails with an error mentioning `session_already_connected` (the router still
   counts the old connection right after a disconnect), retry every 1 s for up to 10 s.
+  If it fails with an error mentioning `playwright_version_mismatch` or `Playwright version mismatch`
+  (the client's Playwright minor differs from the server's), raise `CdpfleetError` 428 code
+  `playwright_version_mismatch` whose message names the version to install (`playwrightVersion`), the
+  installed one (the `client version` in the error) and, for Chromium browsers, that CDP works with any version.
 - `connectOverCDP(browserType, options?) → Browser` — the same with `connectOverCDP(cdpUrl, …)`;
   error if `cdpUrl` is null.
 - `liveLink(mode = 'view') → object` — `POST https://{router host of wsUrl}/admin/session/live`

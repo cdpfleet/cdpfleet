@@ -50,8 +50,12 @@ with sync_playwright() as p:
             m = metrics(cdp)
             work = page.evaluate(WORK)
             # Load it once more and keep the shorter parse time: parsing waits for blocking scripts, and one
-            # slow download through the proxy can inflate a single load at any rate.
-            page.reload(wait_until="load", timeout=90000)
+            # slow download through the proxy can inflate a single load at any rate. A reload through a rotating
+            # proxy sometimes stalls before its load event: one more try.
+            try:
+                page.reload(wait_until="load", timeout=45000)
+            except Exception:
+                page.reload(wait_until="load", timeout=45000)
             again = page.evaluate(NAV)
             rows.append({
                 "rate": rate,

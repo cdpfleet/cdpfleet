@@ -1,0 +1,47 @@
+identity:
+  name: save_pdf
+  author: cdpfleet
+  label:
+    en_US: Save Page as PDF
+description:
+  human:
+    en_US: Save a page as a PDF file.
+  llm: Opens a URL in a real browser and returns the page as a PDF file. For an image use Take Screenshot.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Page URL
+    human_description:
+      en_US: The public address of the page, for example https://example.com. Use sites you own or are allowed to access.
+    llm_description: The full URL of the page, starting with https://
+  - name: page_size
+    type: select
+    required: true
+    default: A4
+    form: form
+    options:
+      - value: A4
+        label:
+          en_US: A4
+      - value: Letter
+        label:
+          en_US: Letter
+    label:
+      en_US: Page Size
+    human_description:
+      en_US: Paper size of the PDF.
+  - name: country
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Country
+    human_description:
+      en_US: Two-letter code of the country to load the page from, for example de.
+    llm_description: Optional two-letter country code to load the page from, for example us or de
+extra:
+  python:
+    source: tools/save_pdf.py

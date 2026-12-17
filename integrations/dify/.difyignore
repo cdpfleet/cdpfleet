@@ -1,0 +1,18 @@
+# Only the files the plugin needs at runtime go into the package.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+.env.*
+.git/
+.gitignore
+.github/
+.idea/
+.vscode/
+.DS_Store
+tests/
+dist/
+*.difypkg

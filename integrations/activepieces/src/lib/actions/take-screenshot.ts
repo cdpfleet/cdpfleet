@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { Property, createAction } from '@activepieces/pieces-framework';
 import { cdpfleetAuth } from '../auth';
 import { cdpfleetApi } from '../common/client';
@@ -29,7 +28,7 @@ export const takeScreenshot = createAction({
   async run({ auth, propsValue, files }) {
     const data = await cdpfleetApi.request<ArrayBuffer>({
       apiKey: auth.secret_text,
-      method: HttpMethod.POST,
+      method: 'POST',
       path: '/functions/screenshot',
       body: { ...pageBody(propsValue), full_page: propsValue.fullPage === true, format: 'png' },
       file: true,

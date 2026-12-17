@@ -12,7 +12,7 @@ from playwright.async_api import async_playwright
 KEY = os.environ["CDPFLEET_API_KEY"]
 RUN = secrets.token_hex(3)
 SITES = [{"site": chr(65 + i), "url": u} for i, u in enumerate(os.environ["LAB_SITES_DATADOME"].split(","))]
-# Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.52, so it's left out).
+# Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.64, so it's left out).
 SETUPS = [
     ("chrome_headful", "Chrome, headful", "chrome", "chromium", False),
     ("chrome_headless", "Chrome, headless", "chrome", "chromium", "new"),

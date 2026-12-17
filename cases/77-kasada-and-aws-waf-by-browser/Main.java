@@ -20,7 +20,7 @@ public class Main {
 
   record Setup(String id, String name, String engine, String type, Object headless) {}
 
-  // Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.52, so it's left out).
+  // Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.64, so it's left out).
   static final List<Setup> SETUPS = List.of(
       new Setup("chrome_headful", "Chrome, headful", "chrome", "chromium", false),
       new Setup("chrome_headless", "Chrome, headless", "chrome", "chromium", "new"),

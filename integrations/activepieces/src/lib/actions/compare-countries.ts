@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { Property, createAction } from '@activepieces/pieces-framework';
 import { cdpfleetAuth } from '../auth';
 import { cdpfleetApi } from '../common/client';
@@ -28,7 +27,7 @@ export const compareCountries = createAction({
     const countries = propsValue.countries.map((country) => String(country).trim().toLowerCase()).filter(Boolean);
     const { results, diff } = await cdpfleetApi.request<GeoResponse>({
       apiKey: auth.secret_text,
-      method: HttpMethod.POST,
+      method: 'POST',
       path: '/functions/geo',
       body: { url: propsValue.url.trim(), countries, formats: ['markdown'] },
     });

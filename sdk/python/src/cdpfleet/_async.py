@@ -10,6 +10,7 @@ from ._client import (
     Cdpfleet,
     _already_connected,
     _SessionBase,
+    _version_error,
     _with_key,
 )
 
@@ -23,8 +24,9 @@ class AsyncCdpfleet:
         starter_url: str = DEFAULT_STARTER_URL,
         api_url: str = DEFAULT_API_URL,
         max_wait: float = 120,
+        playwright_client: Any = "auto",
     ):
-        self._sync = Cdpfleet(api_key=api_key, starter_url=starter_url, api_url=api_url, max_wait=max_wait)
+        self._sync = Cdpfleet(api_key=api_key, starter_url=starter_url, api_url=api_url, max_wait=max_wait, playwright_client=playwright_client)
 
     @property
     def api_key(self) -> str:
@@ -103,6 +105,9 @@ class AsyncSession(_SessionBase):
                 self.browsers.append(browser)
                 return browser
             except Exception as err:
+                mismatch = _version_error(err, self.playwright_version, self.browser_name)
+                if mismatch:
+                    raise mismatch from err
                 if i >= 10 or not _already_connected(err):
                     raise
                 i += 1

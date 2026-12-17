@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { Property, TriggerStrategy, createTrigger } from '@activepieces/pieces-framework';
 import { cdpfleetAuth } from '../auth';
 import { cdpfleetApi } from '../common/client';
@@ -55,7 +54,7 @@ export const pageChanged = createTrigger({
     const selector = propsValue.selector?.trim();
     const monitor = await cdpfleetApi.request<{ monitor_id: string }>({
       apiKey: auth.secret_text,
-      method: HttpMethod.POST,
+      method: 'POST',
       path: '/monitors',
       body: {
         ...pageBody(propsValue),
@@ -71,7 +70,7 @@ export const pageChanged = createTrigger({
     if (!monitorId) {
       return;
     }
-    await cdpfleetApi.request({ apiKey: auth.secret_text, method: HttpMethod.DELETE, path: `/monitors/${monitorId}` });
+    await cdpfleetApi.request({ apiKey: auth.secret_text, method: 'DELETE', path: `/monitors/${monitorId}` });
     await store.delete(STORE_KEY);
   },
   // The monitor also reports failed checks (monitor.error), which are not changes.

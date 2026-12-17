@@ -1,0 +1,195 @@
+{
+  "measured_at": "2026-12-16",
+  "browser": "chrome 159.0.8154.58",
+  "pages": [
+    {
+      "kind": "infinite-scroll sandbox",
+      "url": "https://quotes.toscrape.com/scroll",
+      "find": "Einstein",
+      "tool": {
+        "ms": 11810,
+        "status": 200,
+        "json_requests": 1,
+        "embedded": 0,
+        "found": 9,
+        "endpoint": "https://quotes.toscrape.com/api/quotes",
+        "path": "$.quotes[0].author.name",
+        "endpoint_bytes": 2859,
+        "page_value": "Albert Einstein",
+        "page_values": null
+      },
+      "rendered": {
+        "load_ms": 7217,
+        "data_ms": 6378,
+        "done_ms": 7217,
+        "requests": 7,
+        "body_bytes": 108015
+      },
+      "direct": {
+        "url": "https://quotes.toscrape.com/api/quotes?page=1",
+        "status": 200,
+        "ms": 368,
+        "bytes": 2860,
+        "encoding": "none",
+        "value": "Albert Einstein",
+        "values": null
+      }
+    },
+    {
+      "kind": "site search",
+      "url": "https://hn.algolia.com/?q=playwright",
+      "find": "playwright",
+      "tool": {
+        "ms": 14220,
+        "status": 200,
+        "json_requests": 3,
+        "embedded": 0,
+        "found": 50,
+        "endpoint": "https://uj5wyc0l7x-2.algolianet.com/1/indexes/Item_dev/query",
+        "path": "$.hits[0].title",
+        "endpoint_bytes": 47184,
+        "page_value": "Tracking supermarket prices with Playwright",
+        "page_values": [
+          "Tracking supermarket prices with Playwright",
+          "Web automation: Don't use Selenium, use Playwright",
+          "Playwright: Automate Chromium, WebKit and Firefox",
+          "Theheadless.dev – open source Puppeteer and Playwright knowledge base",
+          "Show HN: Rmux – A programmable terminal multiplexer with a Playwright-style SDK",
+          "Show HN: Playwright Skill for Claude Code – Less context than playwright-MCP",
+          "Closer to the Metal: Leaving Playwright for CDP",
+          "Playwright Tools for MCP",
+          "Playwright for .NET is now stable",
+          "We made Playwright 2x faster and 80% more token efficient",
+          "Show HN: Headless Recorder v1.0, get Playwright/Puppeteer scripts without coding",
+          "Playwright CLI – Open/inspect/emulate pages, generate screenshots, record users",
+          "Benchmark: Puppeteer vs. Selenium vs. Playwright vs. WebDriverIO",
+          "William Shakespeare, Playwright and Poet, Is Dead at 52",
+          "Playwright-test – cross-browser end-to-end test suite with Playwright",
+          "Playwright Test Generator",
+          "Shot-scraper: automated screenshots for documentation, built on Playwright",
+          "Fetch-MCP: Playwright-Based MCP Server with Batch URL Fetching Support",
+          "Show HN: Chrome Dev Tools Element Selector for Playwright and Scraping",
+          "Show HN: TabRetake – Re-record app demos from JSON using Playwright and FFmpeg",
+          "Microsoft Playwright: Automate Chromium, WebKit and Firefox",
+          "Show HN: Root Cause – A tool for debugging Puppeteer and Playwright tests",
+          "Shakespeare expert overturns fly-tipper myth about playwright's father",
+          "An Interview with Mathematician and Playwright John Mighton",
+          "Shakespeare: Actor, Playwright, Social Climber",
+          "Detecting and Handling Flaky Tests in Playwright",
+          "Show HN: Libretto PR agents – Automatically fix failing playwright scripts",
+          "Cypress vs. Selenium vs. Playwright vs. Puppeteer speed comparison",
+          "Invisible_playwright: Stealth Firefox that passes every bot detection test",
+          "Show HN: Autogenerate Playwright and Puppeteer test scripts from the browser"
+        ]
+      },
+      "rendered": {
+        "load_ms": 8826,
+        "data_ms": 9330,
+        "done_ms": 9331,
+        "requests": 11,
+        "body_bytes": 2746121
+      },
+      "direct": {
+        "url": "https://hn.algolia.com/api/v1/search?query=playwright",
+        "status": 200,
+        "ms": 364,
+        "bytes": 28814,
+        "encoding": "none",
+        "value": "Tracking supermarket prices with Playwright",
+        "values": [
+          "Tracking supermarket prices with Playwright",
+          "Web automation: Don't use Selenium, use Playwright",
+          "Playwright: Automate Chromium, WebKit and Firefox",
+          "Theheadless.dev – open source Puppeteer and Playwright knowledge base",
+          "Show HN: Rmux – A programmable terminal multiplexer with a Playwright-style SDK",
+          "Show HN: Playwright Skill for Claude Code – Less context than playwright-MCP",
+          "Closer to the Metal: Leaving Playwright for CDP",
+          "Playwright Tools for MCP",
+          "Playwright for .NET is now stable",
+          "We made Playwright 2x faster and 80% more token efficient",
+          "Show HN: Headless Recorder v1.0, get Playwright/Puppeteer scripts without coding",
+          "Playwright CLI – Open/inspect/emulate pages, generate screenshots, record users",
+          "Benchmark: Puppeteer vs. Selenium vs. Playwright vs. WebDriverIO",
+          "William Shakespeare, Playwright and Poet, Is Dead at 52",
+          "Playwright-test – cross-browser end-to-end test suite with Playwright",
+          "Playwright Test Generator",
+          "Shot-scraper: automated screenshots for documentation, built on Playwright",
+          "Fetch-MCP: Playwright-Based MCP Server with Batch URL Fetching Support",
+          "Show HN: Chrome Dev Tools Element Selector for Playwright and Scraping",
+          "Show HN: TabRetake – Re-record app demos from JSON using Playwright and FFmpeg"
+        ]
+      }
+    },
+    {
+      "kind": "stats dashboard",
+      "url": "https://pageviews.wmcloud.org/?project=en.wikipedia.org&pages=Web_scraping&range=latest-30",
+      "find": "Web scraping",
+      "tool": {
+        "ms": 10341,
+        "status": 200,
+        "json_requests": 7,
+        "embedded": 0,
+        "found": 1,
+        "endpoint": "https://pageviews.wmcloud.org/api/metrics/pageviews/en.wikipedia.org",
+        "endpoint_url": "https://pageviews.wmcloud.org/api/metrics/pageviews/en.wikipedia.org?start=2026-11-16&end=2026-12-15&platform=all-access&agent=user&granularity=daily&pages=Web+scraping",
+        "path": "$.pages[0].title",
+        "endpoint_bytes": 953,
+        "page_value": 66724,
+        "page_values": null
+      },
+      "rendered": {
+        "load_ms": 3282,
+        "data_ms": 4772,
+        "done_ms": 4772,
+        "requests": 38,
+        "body_bytes": 538743
+      },
+      "direct": {
+        "url": "https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/user/Web_scraping/daily/20261116/20261215",
+        "status": 200,
+        "ms": 51,
+        "bytes": 353,
+        "encoding": "gzip",
+        "value": 66724,
+        "values": null
+      },
+      "own_endpoint": {
+        "status": 401,
+        "error": "auth_required"
+      }
+    },
+    {
+      "kind": "encyclopedia article",
+      "url": "https://en.wikipedia.org/wiki/Web_scraping",
+      "find": "Web scraping",
+      "tool": {
+        "ms": 12383,
+        "status": 200,
+        "json_requests": 0,
+        "embedded": 0,
+        "found": 0,
+        "endpoint": null,
+        "path": null,
+        "endpoint_bytes": null,
+        "page_value": null,
+        "page_values": null
+      },
+      "rendered": {
+        "load_ms": 26411,
+        "data_ms": 4500,
+        "done_ms": 26411,
+        "requests": 20,
+        "body_bytes": 427216
+      },
+      "direct": {
+        "url": "https://en.wikipedia.org/api/rest_v1/page/summary/Web_scraping",
+        "status": 200,
+        "ms": 49,
+        "bytes": 776,
+        "encoding": "gzip",
+        "value": "Web scraping",
+        "values": null
+      }
+    }
+  ]
+}

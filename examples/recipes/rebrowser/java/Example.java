@@ -1,4 +1,4 @@
-// Maven: com.microsoft.playwright:playwright:1.52.0  and  com.google.code.gson:gson:2.11.0
+// Maven: com.microsoft.playwright:playwright:1.64.0  and  com.google.code.gson:gson:2.11.0
 // Run with PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1: browsers run on cdpfleet.
 import com.google.gson.JsonParser;
 import com.microsoft.playwright.*;

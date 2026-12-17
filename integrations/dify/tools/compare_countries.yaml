@@ -1,0 +1,31 @@
+identity:
+  name: compare_countries
+  author: cdpfleet
+  label:
+    en_US: Compare Countries
+description:
+  human:
+    en_US: Load the same page from 2 to 5 countries and see what differs.
+  llm: Loads one URL from 2 to 5 countries at once and returns the text each country gets, with a diff against the first. Use it for language or availability that depend on the country.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Page URL
+    human_description:
+      en_US: The public address of the page, for example https://example.com. Use sites you own or are allowed to access.
+    llm_description: The full URL of the page, starting with https://
+  - name: countries
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Countries
+    human_description:
+      en_US: 2 to 5 two-letter country codes separated by commas, for example us,de. The others are compared with the first.
+    llm_description: 2 to 5 two-letter country codes separated by commas, for example us,de,fr
+extra:
+  python:
+    source: tools/compare_countries.py

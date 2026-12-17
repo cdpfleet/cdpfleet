@@ -62,8 +62,10 @@ public class Main {
             if (m.getAsJsonObject().get("name").getAsString().equals("TaskDuration")) taskDuration = m.getAsJsonObject().get("value").getAsDouble();
           JsonObject work = json(page.evaluate(WORK));
           // Load it once more and keep the shorter parse time: parsing waits for blocking scripts, and one
-          // slow download through the proxy can inflate a single load at any rate.
-          page.reload(new Page.ReloadOptions().setWaitUntil(WaitUntilState.LOAD).setTimeout(90000));
+          // slow download through the proxy can inflate a single load at any rate. A reload through a rotating
+          // proxy sometimes stalls before its load event: one more try.
+          Page.ReloadOptions reload = new Page.ReloadOptions().setWaitUntil(WaitUntilState.LOAD).setTimeout(45000);
+          try { page.reload(reload); } catch (PlaywrightException err) { page.reload(reload); }
           JsonObject again = json(page.evaluate(NAV));
           JsonObject row = new JsonObject();
           row.addProperty("rate", r);

@@ -1,0 +1,33 @@
+identity:
+  name: list_site_urls
+  author: cdpfleet
+  label:
+    en_US: List Site URLs
+description:
+  human:
+    en_US: List the URLs of a site from its sitemaps and the links on its start page.
+  llm: Returns the URLs of one website, found in its sitemaps and in the links on the given page. Use it to find which pages of a site to read next.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Site URL
+    human_description:
+      en_US: The start page of the site, for example https://example.com. Use sites you own or are allowed to access.
+    llm_description: The full URL of the site's start page, starting with https://
+  - name: max_urls
+    type: number
+    required: false
+    default: 100
+    min: 1
+    max: 5000
+    form: form
+    label:
+      en_US: Max URLs
+    human_description:
+      en_US: The most URLs to return.
+extra:
+  python:
+    source: tools/list_site_urls.py

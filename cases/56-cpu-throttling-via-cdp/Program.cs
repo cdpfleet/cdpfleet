@@ -53,8 +53,10 @@ try
             .ToDictionary(m => m.GetProperty("name").GetString()!, m => m.GetProperty("value").GetDouble());
         var work = await page.EvaluateAsync<JsonElement>(Work);
         // Load it once more and keep the shorter parse time: parsing waits for blocking scripts, and one
-        // slow download through the proxy can inflate a single load at any rate.
-        await page.ReloadAsync(new() { WaitUntil = WaitUntilState.Load, Timeout = 90000 });
+        // slow download through the proxy can inflate a single load at any rate. A reload through a rotating
+        // proxy sometimes stalls before its load event: one more try.
+        try { await page.ReloadAsync(new() { WaitUntil = WaitUntilState.Load, Timeout = 45000 }); }
+        catch (PlaywrightException) { await page.ReloadAsync(new() { WaitUntil = WaitUntilState.Load, Timeout = 45000 }); }
         var again = await page.EvaluateAsync<JsonElement>(Nav);
         var parseAgain = again.GetProperty("dcl_ms").GetInt64() - again.GetProperty("response_ms").GetInt64();
         var responseMs = nav.GetProperty("response_ms").GetInt64();

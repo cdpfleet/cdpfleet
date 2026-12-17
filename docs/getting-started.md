@@ -12,7 +12,7 @@
    | C# | `dotnet add package Microsoft.Playwright --version 1.60.0` |
    | Go | `go get github.com/playwright-community/playwright-go@v0.6000.0` ([driver setup](../templates/go/README.md)) |
 
-   No `playwright install` is needed — the browsers run on cdpfleet. (Rebrowser needs Playwright **1.52**.)
+   No `playwright install` is needed — the browsers run on cdpfleet. (Rebrowser needs Playwright **1.64**.)
 4. **Run a quickstart:** [examples/quickstart](../examples/quickstart), or copy a [starter project](../templates).
 
 ## How a session works

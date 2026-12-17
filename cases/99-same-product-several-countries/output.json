@@ -1,0 +1,407 @@
+{
+  "measured_at": "2026-12-17",
+  "countries": [
+    "de",
+    "jp",
+    "br",
+    "in",
+    "tr"
+  ],
+  "pages": [
+    {
+      "kind": "subscription plans",
+      "tool": "price",
+      "url": "https://help.netflix.com/en/node/24926",
+      "selector": "h3 + ul > li",
+      "results": {
+        "de": {
+          "country": "de",
+          "state": "done",
+          "duration_ms": 11186,
+          "http_status": 200,
+          "final_url": "https://help.netflix.com/en/node/24926",
+          "redirects": [],
+          "title": "Plans and Pricing | Netflix Help Center",
+          "partial": false,
+          "price": {
+            "amount": 6.99,
+            "currency": "EUR",
+            "source": "your selector",
+            "text": "Standard with ads: 6.99€  / month"
+          }
+        },
+        "jp": {
+          "country": "jp",
+          "state": "done",
+          "duration_ms": 21278,
+          "http_status": 200,
+          "final_url": "https://help.netflix.com/en/node/24926",
+          "redirects": [],
+          "title": "Plans and Pricing | Netflix Help Center",
+          "partial": false,
+          "price": {
+            "amount": 990,
+            "currency": "JPY",
+            "source": "your selector",
+            "text": "Standard with ads*: 990 JPY/month"
+          }
+        },
+        "br": {
+          "country": "br",
+          "state": "done",
+          "duration_ms": 19330,
+          "http_status": 200,
+          "final_url": "https://help.netflix.com/en/node/24926",
+          "redirects": [],
+          "title": "Plans and Pricing | Netflix Help Center",
+          "partial": false,
+          "price": {
+            "amount": 25.9,
+            "currency": "BRL",
+            "source": "your selector",
+            "text": "Standard with ads: R$25,90 / month"
+          }
+        },
+        "in": {
+          "country": "in",
+          "state": "done",
+          "duration_ms": 18599,
+          "http_status": 200,
+          "final_url": "https://help.netflix.com/en/node/24926",
+          "redirects": [],
+          "title": "Plans and Pricing | Netflix Help Center",
+          "partial": false,
+          "price": {
+            "amount": 149,
+            "currency": "INR",
+            "source": "your selector",
+            "text": "Mobile: ₹149 INR/month"
+          }
+        },
+        "tr": {
+          "country": "tr",
+          "state": "done",
+          "duration_ms": 17651,
+          "http_status": 200,
+          "final_url": "https://help.netflix.com/en/node/24926",
+          "redirects": [],
+          "title": "Plans and Pricing | Netflix Help Center",
+          "partial": false,
+          "price": {
+            "amount": 259.99,
+            "currency": "TRY",
+            "source": "your selector",
+            "text": "Basic: 259.99 TRY/month"
+          }
+        }
+      }
+    },
+    {
+      "kind": "international retailer",
+      "tool": "price",
+      "url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt_game_of_the_year_edition",
+      "selector": null,
+      "results": {
+        "de": {
+          "country": "de",
+          "state": "done",
+          "duration_ms": 23858,
+          "http_status": 200,
+          "final_url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt_game_of_the_year_edition",
+          "redirects": [],
+          "title": "The Witcher 3: Wild Hunt — Remastered 60% off | GOG.COM",
+          "partial": false,
+          "price": {
+            "amount": 19.99,
+            "currency": "EUR",
+            "source": "schema.org Product"
+          }
+        },
+        "jp": {
+          "country": "jp",
+          "state": "done",
+          "duration_ms": 61013,
+          "http_status": 200,
+          "final_url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt_game_of_the_year_edition",
+          "redirects": [],
+          "title": "The Witcher 3: Wild Hunt — Remastered 60% off | GOG.COM",
+          "partial": true,
+          "price": {
+            "amount": 2640,
+            "currency": "JPY",
+            "source": "schema.org Product"
+          }
+        },
+        "br": {
+          "country": "br",
+          "state": "done",
+          "duration_ms": 34481,
+          "http_status": 200,
+          "final_url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt_game_of_the_year_edition",
+          "redirects": [],
+          "title": "The Witcher 3: Wild Hunt — Remastered 60% off | GOG.COM",
+          "partial": false,
+          "price": {
+            "amount": 63.99,
+            "currency": "BRL",
+            "source": "schema.org Product"
+          }
+        },
+        "in": {
+          "country": "in",
+          "state": "done",
+          "duration_ms": 42407,
+          "http_status": 200,
+          "final_url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt_game_of_the_year_edition",
+          "redirects": [],
+          "title": "The Witcher 3: Wild Hunt — Remastered 60% off | GOG.COM",
+          "partial": false,
+          "price": {
+            "amount": 19.99,
+            "currency": "USD",
+            "source": "schema.org Product"
+          }
+        },
+        "tr": {
+          "country": "tr",
+          "state": "done",
+          "duration_ms": 30074,
+          "http_status": 200,
+          "final_url": "https://www.gog.com/en/game/the_witcher_3_wild_hunt_game_of_the_year_edition",
+          "redirects": [],
+          "title": "The Witcher 3: Wild Hunt — Remastered 60% off | GOG.COM",
+          "partial": false,
+          "price": {
+            "amount": 642.85,
+            "currency": "TRY",
+            "source": "schema.org Product"
+          }
+        }
+      }
+    },
+    {
+      "kind": "software pricing",
+      "tool": "price",
+      "url": "https://www.jetbrains.com/idea/buy/",
+      "selector": "[data-test=\"product-price\"]",
+      "results": {
+        "de": {
+          "country": "de",
+          "state": "done",
+          "duration_ms": 60745,
+          "http_status": 200,
+          "final_url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+          "redirects": [],
+          "title": "Buy IntelliJ IDEA",
+          "partial": true,
+          "price": {
+            "amount": 719,
+            "currency": "EUR",
+            "source": "your selector",
+            "text": "€719.00"
+          }
+        },
+        "jp": {
+          "country": "jp",
+          "state": "done",
+          "duration_ms": 54959,
+          "http_status": 200,
+          "final_url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+          "redirects": [],
+          "title": "Buy IntelliJ IDEA",
+          "partial": false,
+          "price": {
+            "amount": 100660,
+            "currency": "JPY",
+            "source": "your selector",
+            "text": "100,660 JPY"
+          }
+        },
+        "br": {
+          "country": "br",
+          "state": "done",
+          "duration_ms": 19516,
+          "http_status": 200,
+          "final_url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+          "redirects": [],
+          "title": "Buy IntelliJ IDEA",
+          "partial": false,
+          "price": {
+            "amount": 719,
+            "currency": "USD",
+            "source": "your selector",
+            "text": "US $719.00"
+          }
+        },
+        "in": {
+          "country": "in",
+          "state": "done",
+          "duration_ms": 14976,
+          "http_status": 200,
+          "final_url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+          "redirects": [],
+          "title": "Buy IntelliJ IDEA",
+          "partial": false,
+          "price": {
+            "amount": 719,
+            "currency": "USD",
+            "source": "your selector",
+            "text": "US $719.00"
+          }
+        },
+        "tr": {
+          "country": "tr",
+          "state": "done",
+          "duration_ms": 15375,
+          "http_status": 200,
+          "final_url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+          "redirects": [],
+          "title": "Buy IntelliJ IDEA",
+          "partial": false,
+          "price": {
+            "amount": 719,
+            "currency": "USD",
+            "source": "your selector",
+            "text": "US $719.00"
+          }
+        }
+      }
+    },
+    {
+      "kind": "streaming plans (one country)",
+      "tool": "access",
+      "url": "https://www.hulu.com/welcome",
+      "selector": null,
+      "results": {
+        "de": {
+          "country": "de",
+          "state": "done",
+          "duration_ms": 15273,
+          "http_status": 200,
+          "final_url": "https://www.disneyplus.com/de-de",
+          "redirects": [
+            {
+              "url": "https://www.hulu.com/welcome",
+              "status": 302
+            }
+          ],
+          "title": "Sieh dir neue Originals, Blockbuster und Serien an – Disney+ Deutschland",
+          "partial": false,
+          "accessible": true,
+          "verdict": "ok",
+          "indicators": [
+            "redirected to www.disneyplus.com"
+          ],
+          "bytes": 620589
+        },
+        "jp": {
+          "country": "jp",
+          "state": "done",
+          "duration_ms": 26260,
+          "http_status": 200,
+          "final_url": "https://www.hulu.com/welcome",
+          "redirects": [],
+          "title": "Stream TV and Movies Live and Online | Hulu",
+          "partial": false,
+          "accessible": true,
+          "verdict": "ok",
+          "indicators": [],
+          "bytes": 563176
+        },
+        "br": {
+          "country": "br",
+          "state": "done",
+          "duration_ms": 18317,
+          "http_status": 200,
+          "final_url": "https://www.disneyplus.com/pt-br",
+          "redirects": [
+            {
+              "url": "https://www.hulu.com/welcome",
+              "status": 302
+            }
+          ],
+          "title": "Disney+ Brasil | Filmes, séries e esportes ilimitados",
+          "partial": false,
+          "accessible": true,
+          "verdict": "ok",
+          "indicators": [
+            "redirected to www.disneyplus.com"
+          ],
+          "bytes": 1171871
+        },
+        "in": {
+          "country": "in",
+          "state": "done",
+          "duration_ms": 34559,
+          "http_status": 200,
+          "final_url": "https://www.hotstar.com/in/home",
+          "redirects": [
+            {
+              "url": "https://www.hulu.com/welcome",
+              "status": 302
+            },
+            {
+              "url": "https://www.disneyplus.com/",
+              "status": 302
+            }
+          ],
+          "title": "JioHotstar - Watch TV Shows, Movies, Specials, Live Cricket & Football",
+          "partial": false,
+          "accessible": true,
+          "verdict": "ok",
+          "indicators": [
+            "redirected to www.hotstar.com"
+          ],
+          "bytes": 659263
+        },
+        "tr": {
+          "country": "tr",
+          "state": "done",
+          "duration_ms": 16352,
+          "http_status": 200,
+          "final_url": "https://www.disneyplus.com/tr-tr",
+          "redirects": [
+            {
+              "url": "https://www.hulu.com/welcome",
+              "status": 302
+            }
+          ],
+          "title": "Yeni orijinal içerikleri, gişe rekortmeni filmleri ve sevilen dizileri izle - Disney+ Türkiye",
+          "partial": false,
+          "accessible": true,
+          "verdict": "ok",
+          "indicators": [
+            "redirected to www.disneyplus.com"
+          ],
+          "bytes": 610879
+        }
+      }
+    }
+  ],
+  "live": {
+    "page": "software pricing",
+    "country": "jp",
+    "row_price": {
+      "amount": 100660,
+      "currency": "JPY",
+      "source": "your selector",
+      "text": "100,660 JPY"
+    },
+    "row_final_url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+    "open_status": 200,
+    "live_url_host": "cdpfleet.com",
+    "tab": {
+      "status": "open",
+      "url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+      "title": "Buy IntelliJ IDEA"
+    },
+    "close_status": 200,
+    "code": {
+      "status": 200,
+      "http_status": 200,
+      "final_url": "https://www.jetbrains.com/idea/buy/?section=commercial&billing=yearly&special-offers=discounts",
+      "price_text": "100,660 JPY",
+      "title": "Buy IntelliJ IDEA"
+    }
+  }
+}

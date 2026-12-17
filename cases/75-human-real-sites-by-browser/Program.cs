@@ -14,7 +14,7 @@ http.DefaultRequestHeaders.Add("x-api-key", key);
 using var playwright = await Playwright.CreateAsync();
 var sites = Environment.GetEnvironmentVariable("LAB_SITES_HUMAN")!.Split(',').Select((u, i) => (Site: ((char)('A' + i)).ToString(), Url: u)).ToArray();
 
-// Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.52, so it's left out).
+// Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.64, so it's left out).
 var setups = new (string Id, string Name, string Engine, IBrowserType Type, JsonNode Headless)[]
 {
     ("chrome_headful", "Chrome, headful", "chrome", playwright.Chromium, false),

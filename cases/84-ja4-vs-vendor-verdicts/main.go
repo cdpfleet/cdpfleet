@@ -29,7 +29,7 @@ type setup struct {
 	Headless               any // false, true or "new"
 }
 
-// The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.52 client, so it's left out).
+// The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.64 client, so it's left out).
 var setups = []setup{
 	{"chrome_headful", "Chrome, headful", "chrome", "chromium", false},
 	{"chrome_headless", "Chrome, headless", "chrome", "chromium", "new"},

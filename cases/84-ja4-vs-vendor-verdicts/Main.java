@@ -19,7 +19,7 @@ public class Main {
 
   record Setup(String id, String name, String engine, String type, Object headless) {}
 
-  // The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.52 client, so it's left out).
+  // The same twelve setups as the real-site lab cases 70-77 (Rebrowser needs a 1.64 client, so it's left out).
   static final List<Setup> SETUPS = List.of(
       new Setup("chrome_headful", "Chrome, headful", "chrome", "chromium", false),
       new Setup("chrome_headless", "Chrome, headless", "chrome", "chromium", "new"),

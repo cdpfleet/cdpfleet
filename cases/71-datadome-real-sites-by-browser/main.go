@@ -29,7 +29,7 @@ type setup struct {
 	Headless               any // false, true or "new"
 }
 
-// Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.52, so it's left out).
+// Every browser the fleet offers that a Playwright 1.60 client can drive (Rebrowser needs 1.64, so it's left out).
 var setups = []setup{
 	{"chrome_headful", "Chrome, headful", "chrome", "chromium", false},
 	{"chrome_headless", "Chrome, headless", "chrome", "chromium", "new"},

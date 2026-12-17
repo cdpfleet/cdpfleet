@@ -1,4 +1,3 @@
-import { createCustomApiCallAction } from '@activepieces/pieces-common';
 import { PieceCategory, createPiece } from '@activepieces/pieces-framework';
 import { checkPage } from './lib/actions/check-page';
 import { compareCountries } from './lib/actions/compare-countries';
@@ -22,11 +21,6 @@ export const cdpfleet = createPiece({
     savePdf,
     compareCountries,
     checkPage,
-    createCustomApiCallAction({
-      auth: cdpfleetAuth,
-      baseUrl: () => 'https://cdpfleet.com/v1',
-      authMapping: async (auth) => ({ 'x-api-key': auth.secret_text }),
-    }),
   ],
   triggers: [pageChanged],
 });

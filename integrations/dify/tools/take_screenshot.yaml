@@ -1,0 +1,40 @@
+identity:
+  name: take_screenshot
+  author: cdpfleet
+  label:
+    en_US: Take Screenshot
+description:
+  human:
+    en_US: Take a PNG screenshot of a page in a real browser.
+  llm: Takes a PNG screenshot of a URL in a real browser and returns an image file. Use it when how the page looks matters; to read its text use Read Page.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Page URL
+    human_description:
+      en_US: The public address of the page, for example https://example.com. Use sites you own or are allowed to access.
+    llm_description: The full URL of the page, starting with https://
+  - name: full_page
+    type: boolean
+    required: false
+    default: false
+    form: form
+    label:
+      en_US: Full Page
+    human_description:
+      en_US: Capture the whole page instead of the visible part.
+  - name: country
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Country
+    human_description:
+      en_US: Two-letter code of the country to load the page from, for example de.
+    llm_description: Optional two-letter country code to load the page from, for example us or de
+extra:
+  python:
+    source: tools/take_screenshot.py

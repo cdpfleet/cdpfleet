@@ -1,0 +1,50 @@
+identity:
+  name: read_page
+  author: cdpfleet
+  label:
+    en_US: Read Page
+description:
+  human:
+    en_US: Open a page in a real browser and get its content as Markdown, text or HTML, with its links.
+  llm: Opens a URL in a real browser and returns its content as Markdown, text or HTML, with its links. Use it to read a page whose address you know, including pages that need JavaScript.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Page URL
+    human_description:
+      en_US: The public address of the page, for example https://example.com. Use sites you own or are allowed to access.
+    llm_description: The full URL of the page to read, starting with https://
+  - name: format
+    type: select
+    required: true
+    default: markdown
+    form: form
+    options:
+      - value: markdown
+        label:
+          en_US: Markdown
+      - value: text
+        label:
+          en_US: Plain Text
+      - value: html
+        label:
+          en_US: HTML
+    label:
+      en_US: Content Format
+    human_description:
+      en_US: Markdown keeps headings and links and suits LLM steps.
+  - name: country
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Country
+    human_description:
+      en_US: Two-letter code of the country to load the page from, for example de.
+    llm_description: Optional two-letter country code to load the page from, for example us or de
+extra:
+  python:
+    source: tools/read_page.py

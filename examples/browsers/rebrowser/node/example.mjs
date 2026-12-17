@@ -1,4 +1,4 @@
-// npm install playwright@1.52.0
+// npm install playwright@1.64.1
 // Browsers run on cdpfleet, so no `npx playwright install` is needed.
 import { chromium } from 'playwright';
 

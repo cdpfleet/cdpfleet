@@ -142,9 +142,13 @@ func measure(browser playwright.Browser, rate int) (row, error) {
 		return r, err
 	}
 	// Load it once more and keep the shorter parse time: parsing waits for blocking scripts, and one
-	// slow download through the proxy can inflate a single load at any rate.
-	if _, err := page.Reload(playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad, Timeout: playwright.Float(90000)}); err != nil {
-		return r, err
+	// slow download through the proxy can inflate a single load at any rate. A reload through a rotating
+	// proxy sometimes stalls before its load event: one more try.
+	reload := playwright.PageReloadOptions{WaitUntil: playwright.WaitUntilStateLoad, Timeout: playwright.Float(45000)}
+	if _, err := page.Reload(reload); err != nil {
+		if _, err := page.Reload(reload); err != nil {
+			return r, err
+		}
 	}
 	var again nav
 	if err := evalJSON(page, navJS, &again); err != nil {

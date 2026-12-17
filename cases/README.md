@@ -4,6 +4,9 @@ Hard, real browser-automation problems solved end to end — what we tried, whic
 
 | # | Case | Difficulty | Browsers |
 |---|---|---|---|
+| #99 | [Same product, several countries: what Price check and Access check see](99-same-product-several-countries) | Easy | Camoufox |
+| #98 | [Find the hidden API behind a page, then skip the page](98-find-the-hidden-api) | Easy | Google Chrome |
+| #97 | [What can be blocked: how much traffic five real pages really need](97-what-can-be-blocked) | Medium | Google Chrome |
 | #96 | [Your first hour with cdpfleet: the published snippets, copied as they are and timed](96-your-first-hour) | Easy | Chromium |
 | #95 | [A week of hourly checks: what four monitors actually caught, what they missed, and what it cost](95-a-week-of-monitor-checks) | Easy | Camoufox |
 | #94 | [What happens to your profile when a session ends badly: timeouts, kills and browser crashes](94-profile-after-a-bad-end) | Easy | Google Chrome |

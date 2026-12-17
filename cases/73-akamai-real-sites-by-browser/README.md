@@ -12,7 +12,7 @@ Akamai's own site ([case 67](https://cdpfleet.com/docs/cases/akamai-and-human-wh
 
 | What | Why |
 |---|---|
-| Twelve browsers | Chrome headful and headless, Edge, Brave, Opera, Yandex, Whale, Chromium headless and Patchright (all Chromium), Firefox, WebKit, and Camoufox (based on Firefox source; not affiliated with Mozilla). Rebrowser needs a Playwright 1.52 client, so it's left out of a program written for 1.60. |
+| Twelve browsers | Chrome headful and headless, Edge, Brave, Opera, Yandex, Whale, Chromium headless and Patchright (all Chromium), Firefox, WebKit, and Camoufox (based on Firefox source; not affiliated with Mozilla). Rebrowser needs a Playwright 1.64 client, so it's left out of a program written for 1.60. |
 | `proxy`: `cdpfleet-resi-country-us-session-<id>` | One sticky residential exit per site, shared by every setup on that site, so a difference between rows is the browser. |
 | One session at a time per site | Each site's setups run one after another; the three sites run side by side. |
 | `page.evaluate()` after 8 s | Akamai's block page ("Access Denied", a reference number) or an error status with a short page is `blocked`; a press-and-hold or "verify you are human" page is `challenge`; anything else `content`. A connection Akamai resets (`ERR_HTTP2_PROTOCOL_ERROR`) counts as `blocked`. Nothing is clicked. |

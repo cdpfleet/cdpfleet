@@ -1,11 +1,11 @@
-// go get github.com/playwright-community/playwright-go@v0.5200.1
+// go get github.com/playwright-community/playwright-go@v0.6401.0
 //
 // One-time driver setup (needs Node.js 18+): playwright-go can no longer download the
-// 1.52.0 driver itself, so build it from npm and point PLAYWRIGHT_DRIVER_PATH at it:
-//   mkdir -p ~/.cache/pw-driver-1.52.0 && cd ~/.cache/pw-driver-1.52.0 &&
-//     curl -sL https://registry.npmjs.org/playwright-core/-/playwright-core-1.52.0.tgz | tar xz &&
+// 1.64.1 driver itself, so build it from npm and point PLAYWRIGHT_DRIVER_PATH at it:
+//   mkdir -p ~/.cache/pw-driver-1.64.1 && cd ~/.cache/pw-driver-1.64.1 &&
+//     curl -sL https://registry.npmjs.org/playwright-core/-/playwright-core-1.64.1.tgz | tar xz &&
 //     ln -sf "$(command -v node)" node
-//   export PLAYWRIGHT_DRIVER_PATH=~/.cache/pw-driver-1.52.0
+//   export PLAYWRIGHT_DRIVER_PATH=~/.cache/pw-driver-1.64.1
 // Browsers run on cdpfleet, so no browsers are downloaded (SkipInstallBrowsers).
 package main
 

@@ -1,0 +1,33 @@
+identity:
+  author: cdpfleet
+  name: cdpfleet
+  label:
+    en_US: cdpfleet
+  description:
+    en_US: Open web pages in real browsers and get their content, screenshots and PDFs.
+  icon: icon.svg
+  icon_dark: icon-dark.svg
+  tags:
+    - search
+    - utilities
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: API Key
+    placeholder:
+      en_US: Paste your cdpfleet API key
+    help:
+      en_US: Sign in at cdpfleet.com/app, open API keys and copy a key.
+    url: https://cdpfleet.com/app
+tools:
+  - tools/read_page.yaml
+  - tools/take_screenshot.yaml
+  - tools/save_pdf.yaml
+  - tools/compare_countries.yaml
+  - tools/list_site_urls.yaml
+  - tools/check_page.yaml
+extra:
+  python:
+    source: provider/cdpfleet.py

@@ -12,7 +12,7 @@ Kasada and AWS WAF were the two vendors our [vendor survey](https://cdpfleet.com
 
 | What | Why |
 |---|---|
-| Twelve browsers | Chrome headful and headless, Edge, Brave, Opera, Yandex, Whale, Chromium headless and Patchright (all Chromium), Firefox, WebKit, and Camoufox (based on Firefox source; not affiliated with Mozilla). Rebrowser needs a Playwright 1.52 client, so it's left out of a program written for 1.60. |
+| Twelve browsers | Chrome headful and headless, Edge, Brave, Opera, Yandex, Whale, Chromium headless and Patchright (all Chromium), Firefox, WebKit, and Camoufox (based on Firefox source; not affiliated with Mozilla). Rebrowser needs a Playwright 1.64 client, so it's left out of a program written for 1.60. |
 | `proxy`: `cdpfleet-resi-country-us-session-<id>` | One sticky residential exit per site, shared by every setup on that site, so a difference between rows is the browser. |
 | One session at a time per site | Each site's setups run one after another; the four sites run side by side. |
 | `page.on("response")` | The status of the page's first response and of the last main-page document 12 s later. Kasada answers a visitor it wants to check with `429` and a script; AWS WAF's automatic check answers `202` with its `challenge.js`. When either clears by itself the page reloads with `200`: that is `cleared`, with the seconds it took. |

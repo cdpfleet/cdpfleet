@@ -12,7 +12,7 @@ import urllib.parse
 import urllib.request
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-VERSION = "0.1.1"
+VERSION = "0.1.2"
 USER_AGENT = f"cdpfleet-sdk-python/{VERSION}"
 QUOTA = {"daily_quota_exhausted", "hourly_quota_exhausted"}
 DEFAULT_STARTER_URL = "https://starter.cdpfleet.com"
@@ -71,6 +71,7 @@ class Cdpfleet:
         api_url: str = DEFAULT_API_URL,
         max_wait: float = 120,
         connect_base: str = "wss://router01.cdpfleet.com/connect",
+        playwright_client: Any = "auto",
     ):
         api_key = api_key or os.environ.get("CDPFLEET_API_KEY")
         if not api_key:
@@ -80,6 +81,9 @@ class Cdpfleet:
         self.api_url = api_url.rstrip("/")
         self.max_wait = max_wait
         self.connect_base = connect_base.rstrip("/")
+        # The Playwright the app uses, so the fleet starts a server of the same version (launch field
+        # playwright_client). "auto": the installed `playwright`; None: the fleet's default.
+        self.playwright_client: Optional[str] = _installed_playwright() if playwright_client == "auto" else playwright_client
 
     def _headers(self, json_body: bool = False) -> Dict[str, str]:
         h = {"x-api-key": self.api_key, "user-agent": USER_AGENT}
@@ -89,6 +93,9 @@ class Cdpfleet:
 
     def _launch_raw(self, browser: str, options: Dict[str, Any]) -> Any:
         # Retries fleet backpressure (503) and rate limits (429) as the API asks.
+        # CDP connects work with any Playwright, so only Playwright-protocol launches ask for a matching server.
+        if options.get("cdp") is not True and "playwright_client" not in options and self.playwright_client:
+            options = {**options, "playwright_client": self.playwright_client}
         deadline = time.monotonic() + self.max_wait
         attempt = 0
         while True:
@@ -179,6 +186,37 @@ def _already_connected(err: BaseException) -> bool:
     return re.search("session_already_connected", str(err)) is not None
 
 
+# Playwright's own protocol (connect, not CDP) needs the client's major.minor to match the server's. The launch
+# reply says the server's as playwright_version; without it Rebrowser is 1.64 and every other browser 1.60. A client
+# of another version is refused with 428 playwright_version_mismatch: say which version to install.
+_NOT_CHROMIUM = {"firefox", "camoufox", "webkit"}
+
+
+def _minor(v: Any) -> Optional[str]:
+    m = re.match(r"(\d+\.\d+)", str(v or ""))
+    return m.group(1) if m else None
+
+
+def _installed_playwright() -> Optional[str]:
+    try:
+        from importlib.metadata import version
+        return _minor(version("playwright"))
+    except Exception:
+        return None
+
+
+def _version_error(err: BaseException, server: str, browser: Optional[str]) -> Optional[CdpfleetError]:
+    text = str(err)
+    if not re.search(r"playwright_version_mismatch|Playwright version mismatch", text, re.I):
+        return None
+    m = re.search(r"client version v?(\d+\.\d+(?:\.\d+)?)", text, re.I)
+    client = m.group(1) if m else None
+    cdp = "" if browser in _NOT_CHROMIUM else " Or connect over CDP, which works with any version: launch with cdp=True, then connect_over_cdp."
+    message = (f"cdpfleet: this browser needs Playwright {server}.x" + (f", but {client} is installed" if client else "")
+               + f". Install it with pip install 'playwright=={server}.*'." + cdp)
+    return CdpfleetError(428, "playwright_version_mismatch", {"error": "playwright_version_mismatch", "server": server, "client": client}, message)
+
+
 class _SessionBase:
     def __init__(self, fleet: Cdpfleet, raw: Any, options: Dict[str, Any]):
         self.fleet = fleet
@@ -191,6 +229,7 @@ class _SessionBase:
         self.weight: Any = raw.get("weight")
         self.expires_at: Any = raw.get("expires_at")
         self.keep_alive: bool = options.get("keep_alive") is True
+        self.playwright_version: str = _minor(raw.get("playwright_version")) or ("1.64" if self.browser_name == "rebrowser" else "1.60")
         self.browsers: List[Any] = []
         self.closed = False
 
@@ -232,6 +271,9 @@ class Session(_SessionBase):
                 self.browsers.append(browser)
                 return browser
             except Exception as err:
+                mismatch = _version_error(err, self.playwright_version, self.browser_name)
+                if mismatch:
+                    raise mismatch from err
                 if i >= 10 or not _already_connected(err):
                     raise
                 i += 1

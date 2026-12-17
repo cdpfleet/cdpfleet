@@ -1,6 +1,9 @@
 // cdpfleet SDK for Node.js — launch a remote browser and connect your own Playwright to it.
 // Spec shared by every language: ../../SPEC.md
-const VERSION = '0.1.1';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+const VERSION = '0.1.2';
 const UA = `cdpfleet-sdk-node/${VERSION}`;
 const QUOTA = new Set(['daily_quota_exhausted', 'hourly_quota_exhausted']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -15,19 +18,41 @@ export class CdpfleetError extends Error {
   }
 }
 
+// Playwright's own protocol (connect(), not CDP) needs the client's major.minor to match the server's. The launch
+// reply says the server's as playwright_version; without it Rebrowser is 1.64 and every other browser 1.60. A client
+// of another version is refused with 428 playwright_version_mismatch: say which version to install.
+const minor = (v) => /^(\d+\.\d+)/.exec(String(v ?? ''))?.[1] ?? null;
+const NOT_CHROMIUM = new Set(['firefox', 'camoufox', 'webkit']);
+// The Playwright the app uses, so the fleet starts a server of the same version (launch field playwright_client):
+// looked up from the app's folder first, then next to this SDK. null when not found (the fleet's default then).
+function installedPlaywright() {
+  for (const from of [path.join(process.cwd(), 'noop.js'), import.meta.url]) {
+    for (const name of ['playwright-core', 'playwright']) {
+      try { return createRequire(from)(`${name}/package.json`).version; } catch { /* not here */ }
+    }
+  }
+  return null;
+}
+function versionError(server, client, browser) {
+  const cdp = NOT_CHROMIUM.has(browser) ? '' : ' Or connect over CDP, which works with any version: launch with cdp: true, then connectOverCDP.';
+  return new CdpfleetError(428, { error: 'playwright_version_mismatch', server, client },
+    `cdpfleet: this browser needs Playwright ${server}.x${client ? `, but ${client} is installed` : ''}. Install it with npm install playwright@${server}.${cdp}`);
+}
+
 async function readJson(res) {
   const text = await res.text();
   try { return text ? JSON.parse(text) : null; } catch { return { error: text.slice(0, 200) }; }
 }
 
 export class Cdpfleet {
-  constructor({ apiKey = process.env.CDPFLEET_API_KEY, starterUrl = 'https://starter.cdpfleet.com', apiUrl = 'https://cdpfleet.com', connectBase = 'wss://router01.cdpfleet.com/connect', maxWait = 120 } = {}) {
+  constructor({ apiKey = process.env.CDPFLEET_API_KEY, starterUrl = 'https://starter.cdpfleet.com', apiUrl = 'https://cdpfleet.com', connectBase = 'wss://router01.cdpfleet.com/connect', maxWait = 120, playwrightClient } = {}) {
     if (!apiKey) throw new Error('cdpfleet: no API key (pass apiKey or set CDPFLEET_API_KEY)');
     this.apiKey = apiKey;
     this.connectBase = connectBase.replace(/\/$/, '');
     this.starterUrl = starterUrl.replace(/\/$/, '');
     this.apiUrl = apiUrl.replace(/\/$/, '');
     this.maxWait = maxWait;
+    this.playwrightClient = playwrightClient === undefined ? minor(installedPlaywright()) : playwrightClient;
   }
 
   headers(json = false) {
@@ -51,6 +76,10 @@ export class Cdpfleet {
 
   /** Launches a browser; retries fleet backpressure (503) and rate limits (429) as the API asks. */
   async launch(browser, options = {}) {
+    // CDP connects work with any Playwright, so only Playwright-protocol launches ask for a matching server.
+    if (options.cdp !== true && options.playwright_client === undefined && this.playwrightClient) {
+      options = { ...options, playwright_client: this.playwrightClient };
+    }
     const deadline = Date.now() + this.maxWait * 1000;
     for (let attempt = 1; ; attempt++) {
       let res;
@@ -112,6 +141,7 @@ export class Session {
     this.weight = raw.weight;
     this.expiresAt = raw.expires_at;
     this.keepAlive = options.keep_alive === true;
+    this.playwrightVersion = minor(raw.playwright_version) ?? (raw.browser === 'rebrowser' ? '1.64' : '1.60');
     this.browsers = [];
     this.closed = false;
   }
@@ -125,6 +155,9 @@ export class Session {
         this.browsers.push(browser);
         return browser;
       } catch (err) {
+        if (/playwright_version_mismatch|Playwright version mismatch/i.test(err.message ?? '')) {
+          throw versionError(this.playwrightVersion, /client version v?(\d+\.\d+(?:\.\d+)?)/i.exec(err.message)?.[1] ?? null, this.browserName);
+        }
         if (i >= 10 || !/session_already_connected/.test(err.message)) throw err;
         await sleep(1000);
       }

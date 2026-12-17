@@ -1,0 +1,45 @@
+identity:
+  name: check_page
+  author: cdpfleet
+  label:
+    en_US: Check Page
+description:
+  human:
+    en_US: Check a page for errors, broken links, SEO issues or missing security headers.
+  llm: Checks one URL and returns what is wrong with it - JavaScript errors and failed requests, broken links, SEO tags, or security headers. Pick one check per call. Can take a few minutes.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Page URL
+    human_description:
+      en_US: The public address of the page, for example https://example.com. Use sites you own or are allowed to access.
+    llm_description: The full URL of the page to check, starting with https://
+  - name: check
+    type: select
+    required: true
+    default: page-health
+    form: llm
+    options:
+      - value: page-health
+        label:
+          en_US: Page Health (errors and failed requests)
+      - value: broken-links
+        label:
+          en_US: Broken Links
+      - value: seo
+        label:
+          en_US: SEO
+      - value: security-headers
+        label:
+          en_US: Security Headers
+    label:
+      en_US: Check
+    human_description:
+      en_US: What to look for on the page.
+    llm_description: "One of: page-health, broken-links, seo, security-headers"
+extra:
+  python:
+    source: tools/check_page.py

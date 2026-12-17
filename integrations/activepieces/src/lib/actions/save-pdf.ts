@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { Property, createAction } from '@activepieces/pieces-framework';
 import { cdpfleetAuth } from '../auth';
 import { cdpfleetApi } from '../common/client';
@@ -33,7 +32,7 @@ export const savePdf = createAction({
   async run({ auth, propsValue, files }) {
     const data = await cdpfleetApi.request<ArrayBuffer>({
       apiKey: auth.secret_text,
-      method: HttpMethod.POST,
+      method: 'POST',
       path: '/functions/pdf',
       body: { ...pageBody(propsValue), format: propsValue.format },
       file: true,

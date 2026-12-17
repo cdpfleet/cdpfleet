@@ -1,4 +1,4 @@
-# pip install playwright==1.52.0 requests
+# pip install playwright==1.64.1 requests
 # Browsers run on cdpfleet, so no `playwright install` is needed.
 import os
 import requests

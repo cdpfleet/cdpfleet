@@ -1,6 +1,6 @@
 # Keeping a session alive
 
-> Available on dedicated threads (a shared plan gets `403 keep_alive_requires_dedicated`), on every browser except Rebrowser.
+> Available on dedicated threads (a shared plan gets `403 keep_alive_requires_dedicated`), on every browser.
 
 Normally a session ends when the last client disconnects (`browser.close()`) or after its `inactivity_timeout`. With `"keep_alive": true` the browser keeps running when your code disconnects, so you can reconnect to the **same** browser — same pages, cookies and storage — instead of launching a fresh one.
 

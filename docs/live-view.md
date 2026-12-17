@@ -14,7 +14,7 @@ All five languages: [examples/recipes/live-view](../examples/recipes/live-view).
 
 Measured on the fleet (640×360, quality 60, changing page): Camoufox ~19 fps, Firefox ~12, Chromium ~9 headless / ~5 headful, Chrome ~4, WebKit ~3; 10–24 KB per frame. Chromium-based browsers and WebKit send frames only when pixels change; Firefox and Camoufox keep streaming (~20 fps even on a static page) — throttle in your callback if you only need a preview.
 
-- Needs a Playwright **1.60+** client (not on Rebrowser, which uses 1.52).
+- Needs a Playwright **1.60+** client.
 - Frames go only to the client that drives the page; relay them yourself to show them elsewhere. View-only.
 - No extra cost: frames travel over the session you already pay for.
 - With `"cdp": true`, use CDP `Page.startScreencast` over `cdpUrl` ([cdp.md](cdp.md)).
@@ -45,7 +45,7 @@ POST https://starter.cdpfleet.com/chrome/session
 
 - The server opens the page itself; no client has to connect. Get a `control` live link as above and drive it.
 - Mouse and keyboard input count as activity, and so does an open viewer; with no input and no one watching, the session ends after `inactivity_timeout` (120 s by default, up to 10 min on shared plans, 5 on Community, 24 h on dedicated).
-- Headful on any browser, or headless Chromium-based with `"live_view": true` (else `400 start_url_not_viewable`). On Rebrowser, code that connects later doesn't see the start page (live view does). `start_url` must be http(s), ≤ 2,048 characters (`400 invalid_start_url`).
+- Headful on any browser, or headless Chromium-based with `"live_view": true` (else `400 start_url_not_viewable`). `start_url` must be http(s), ≤ 2,048 characters (`400 invalid_start_url`).
 - Your code can connect later: `browser.contexts()[0].pages()` holds the page. Without `keep_alive`, disconnecting that client ends the session.
 
 Full page: [cdpfleet.com/docs/live-view](https://cdpfleet.com/docs/live-view).

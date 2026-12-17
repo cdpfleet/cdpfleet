@@ -1,0 +1,37 @@
+version: 0.0.1
+type: plugin
+author: cdpfleet
+name: cdpfleet
+label:
+  en_US: cdpfleet
+description:
+  en_US: Open web pages in real browsers. Read them as Markdown, take screenshots and PDFs, compare a page across countries, list a site's URLs and check pages for problems.
+icon: icon.svg
+icon_dark: icon-dark.svg
+repo: https://github.com/cdpfleet/cdpfleet
+contact: publish@cdpfleet.com
+privacy: PRIVACY.md
+tags:
+  - search
+  - utilities
+resource:
+  memory: 268435456
+  permission: {}
+plugins:
+  tools:
+    - provider/cdpfleet.yaml
+meta:
+  version: 0.0.1
+  arch:
+    - amd64
+    - arm64
+  runner:
+    language: python
+    version: "3.12"
+    entrypoint: main
+  minimum_dify_version: 1.0.0
+network:
+  domains:
+    - cdpfleet.com
+created_at: 2026-12-15T09:30:00.000000000+01:00
+verified: false

@@ -42,8 +42,10 @@ try {
     const m = await metrics(cdp);
     const work = await page.evaluate(WORK);
     // Load it once more and keep the shorter parse time: parsing waits for blocking scripts, and one
-    // slow download through the proxy can inflate a single load at any rate.
-    await page.reload({ waitUntil: 'load', timeout: 90000 });
+    // slow download through the proxy can inflate a single load at any rate. A reload through a rotating
+    // proxy sometimes stalls before its load event: one more try.
+    const reload = () => page.reload({ waitUntil: 'load', timeout: 45000 });
+    await reload().catch(reload);
     const again = await page.evaluate(() => {
       const n = performance.getEntriesByType('navigation')[0];
       return Math.round(n.domContentLoadedEventEnd) - Math.round(n.responseEnd);

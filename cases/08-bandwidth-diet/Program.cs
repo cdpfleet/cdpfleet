@@ -49,10 +49,24 @@ async Task<JsonObject> Measure(string label, string? block)
     EventHandler<IRequest> onFinished = (_, req) => { lock (pending) pending.Add(Count(req)); };
     page.RequestFinished += onFinished;
     page.RequestFailed += (_, _) => Interlocked.Increment(ref blocked);
-    var sw = Stopwatch.StartNew();
     // DOM ready, then a fixed 5 s for the rest to arrive: the same window for every variant
-    // ('load' can wait forever on a blocked video).
-    await page.GotoAsync(PageUrl, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90000 });
+    // ('load' can wait forever on a blocked video). A rotating proxy refuses a tunnel now and then
+    // (ERR_TUNNEL_CONNECTION_FAILED): nothing loaded, so reset the counts and try again, up to 5 times.
+    Stopwatch sw;
+    for (var attempt = 1; ; attempt++)
+    {
+        Interlocked.Exchange(ref bytes, 0); Interlocked.Exchange(ref requests, 0); Interlocked.Exchange(ref blocked, 0);
+        sw = Stopwatch.StartNew();
+        try
+        {
+            await page.GotoAsync(PageUrl, new() { WaitUntil = WaitUntilState.DOMContentLoaded, Timeout = 90000 });
+            break;
+        }
+        catch (PlaywrightException err) when (attempt < 5 && err.Message.Contains("ERR_TUNNEL_CONNECTION_FAILED"))
+        {
+            await page.WaitForTimeoutAsync(2000);
+        }
+    }
     var readyMs = sw.ElapsedMilliseconds;
     await page.WaitForTimeoutAsync(5000);
     var title = await page.TitleAsync();

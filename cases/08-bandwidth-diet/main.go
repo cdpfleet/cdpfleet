@@ -97,11 +97,23 @@ func measure(browser playwright.Browser, label, block string) row {
 	}
 	page.OnRequestFinished(count)
 	page.OnRequestFailed(func(playwright.Request) { mu.Lock(); blocked++; mu.Unlock() })
-	t := time.Now()
 	// DOM ready, then a fixed 5 s for the rest to arrive: the same window for every variant
-	// ('load' can wait forever on a blocked video).
-	if _, err := page.Goto(pageURL, playwright.PageGotoOptions{WaitUntil: playwright.WaitUntilStateDomcontentloaded, Timeout: playwright.Float(90000)}); err != nil {
-		log.Fatal(err)
+	// ('load' can wait forever on a blocked video). A rotating proxy refuses a tunnel now and then
+	// (ERR_TUNNEL_CONNECTION_FAILED): nothing loaded, so reset the counts and try again, up to 5 times.
+	var t time.Time
+	for attempt := 1; ; attempt++ {
+		mu.Lock()
+		bytesSeen, requests, blocked = 0, 0, 0
+		mu.Unlock()
+		t = time.Now()
+		_, err := page.Goto(pageURL, playwright.PageGotoOptions{WaitUntil: playwright.WaitUntilStateDomcontentloaded, Timeout: playwright.Float(90000)})
+		if err == nil {
+			break
+		}
+		if attempt == 5 || !strings.Contains(err.Error(), "ERR_TUNNEL_CONNECTION_FAILED") {
+			log.Fatal(err)
+		}
+		page.WaitForTimeout(2000)
 	}
 	readyMs := time.Since(t).Milliseconds()
 	page.WaitForTimeout(5000)

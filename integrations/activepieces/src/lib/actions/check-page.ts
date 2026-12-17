@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { Property, createAction } from '@activepieces/pieces-framework';
 import { cdpfleetAuth } from '../auth';
 import { cdpfleetApi } from '../common/client';
@@ -39,14 +38,14 @@ export const checkPage = createAction({
     const apiKey = auth.secret_text;
     let result = await cdpfleetApi.request<Run>({
       apiKey,
-      method: HttpMethod.POST,
+      method: 'POST',
       path: `/tools/${propsValue.check}`,
       body: { url: propsValue.url.trim(), wait: 50 },
     });
     for (let i = 0; result.status === 'running' && i < MAX_POLLS; i++) {
       result = await cdpfleetApi.request<Run>({
         apiKey,
-        method: HttpMethod.GET,
+        method: 'GET',
         path: `/tools/runs/${result.run_id}?wait=50`,
       });
     }
