@@ -4,6 +4,7 @@ Hard, real browser-automation problems solved end to end — what we tried, whic
 
 | # | Case | Difficulty | Browsers |
 |---|---|---|---|
+| #100 | [Give an AI agent a browser that remembers](100-a-browser-that-remembers) | Medium | Google Chrome |
 | #99 | [Same product, several countries: what Price check and Access check see](99-same-product-several-countries) | Easy | Camoufox |
 | #98 | [Find the hidden API behind a page, then skip the page](98-find-the-hidden-api) | Easy | Google Chrome |
 | #97 | [What can be blocked: how much traffic five real pages really need](97-what-can-be-blocked) | Medium | Google Chrome |

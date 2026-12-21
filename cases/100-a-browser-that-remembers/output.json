@@ -1,0 +1,87 @@
+{
+  "measured_at": "2026-12-18T02:14:53.924Z",
+  "language": "node",
+  "steps": [
+    {
+      "step": "save the tab",
+      "at_s": 0.2,
+      "status": 201,
+      "browser": "chrome",
+      "start_page": "https://httpbin.org/cookies"
+    },
+    {
+      "step": "make an agent link",
+      "at_s": 0.3,
+      "status": 201,
+      "mode": "cdp",
+      "minutes": 10,
+      "link_host": "cdpfleet.com"
+    },
+    {
+      "step": "agent connects",
+      "at_s": 1.9,
+      "connect_ms": 1644,
+      "contexts": 1
+    },
+    {
+      "step": "agent sets a cookie",
+      "at_s": 3.9,
+      "url": "https://httpbin.org/cookies",
+      "cookies": {
+        "case100": "node-1797560093924"
+      }
+    },
+    {
+      "step": "owner asks to watch",
+      "at_s": 3.9,
+      "status": 200,
+      "driver": "an AI agent via the link \"case 100 agent\"",
+      "watch_link_host": "cdpfleet.com"
+    },
+    {
+      "step": "agent opens a book page",
+      "at_s": 7.8,
+      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "title": "A Light in the Attic | Books to Scrape - Sandbox",
+      "price": "£51.77"
+    },
+    {
+      "step": "agent disconnects",
+      "at_s": 7.8,
+      "saved_page": "https://httpbin.org/cookies",
+      "driver": "an AI agent via the link \"case 100 agent\""
+    },
+    {
+      "step": "owner turns the link off",
+      "at_s": 8,
+      "status": 200,
+      "driver": null,
+      "resume_url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "links_left": 0
+    },
+    {
+      "step": "owner reopens the tab",
+      "at_s": 17.5,
+      "reopen_ms": 9385,
+      "profile_in_use_retries": 1,
+      "browser": "chrome",
+      "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+      "title": "A Light in the Attic | Books to Scrape - Sandbox",
+      "proxy": "cdpfleet-plan"
+    },
+    {
+      "step": "owner reads the cookies",
+      "at_s": 20.7,
+      "cookies": {
+        "case100": "node-1797560093924"
+      }
+    },
+    {
+      "step": "delete the tab",
+      "at_s": 21,
+      "status": 200
+    }
+  ],
+  "cookie_value": "node-1797560093924",
+  "total_s": 21
+}

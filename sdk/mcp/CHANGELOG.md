@@ -2,6 +2,10 @@
 
 ## Unreleased (hosted server only)
 
+- `make_guide`: a step-by-step guide on a public page from steps you give (click, type, press, wait): a picture a step
+  with the place framed, as one HTML file and a PowerPoint (`POST /v1/tools/guide`).
+- `run_form_rows`: a recorded and tested form run once per row, from a list of objects or CSV text
+  (`POST /v1/recipes/{id}/rows`); `list_recipes` has the ids.
 - `website_to_ebook`, `website_to_slides`, `website_to_warc`, `contact_sheet`: an article or a few pages as an EPUB 3 and
   FB2 e-book, pages as a PowerPoint, a page load as a WARC 1.1 archive (logins taken out), and a site's pages as thumbnails
   on one sheet.

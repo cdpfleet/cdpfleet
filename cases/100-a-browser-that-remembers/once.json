@@ -1,0 +1,160 @@
+{
+  "measured_at": "2026-12-18T12:06:47.235Z",
+  "mcp": [
+    {
+      "tool": "save_private_tab",
+      "args": {
+        "name": "case 100 agent",
+        "url": "https://httpbin.org/cookies"
+      },
+      "ms": 137,
+      "error": false,
+      "text": "Saved private tab \"case 100 agent\" (chrome, start https://httpbin.org/cookies). Open it with open_private_tab."
+    },
+    {
+      "tool": "open_private_tab",
+      "args": {
+        "name": "case 100 agent",
+        "headless": true,
+        "record": false
+      },
+      "ms": 2812,
+      "error": false,
+      "text": "Opened private tab \"case 100 agent\" (chrome, session <id>) at its start page https://httpbin.org/cookies — .\nDrive it with navigate, snapshot, click, type…; a person can watch or take over with live_view. Close it with close_private_tab when done; it opens here again next time."
+    },
+    {
+      "tool": "navigate",
+      "args": {
+        "url": "https://httpbin.org/cookies/set?case100=mcp-1797595607235"
+      },
+      "ms": 3790,
+      "error": false,
+      "text": "200 https://httpbin.org/cookies\nTitle: "
+    },
+    {
+      "tool": "snapshot",
+      "args": {},
+      "ms": 61,
+      "error": false,
+      "text": "- text: \"{ \\\"cookies\\\": { \\\"case100\\\": \\\"mcp-1797595607235\\\" } }\""
+    },
+    {
+      "tool": "navigate",
+      "args": {
+        "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html"
+      },
+      "ms": 3708,
+      "error": false,
+      "text": "200 https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html\nTitle: A Light in the Attic | Books to Scrape - Sandbox"
+    },
+    {
+      "tool": "close_private_tab",
+      "args": {
+        "name": "case 100 agent"
+      },
+      "ms": 157,
+      "error": false,
+      "text": "Closed private tab \"case 100 agent\" (session <id>). Its profile and where it was left are saved for next time."
+    }
+  ],
+  "agent": {
+    "start_status": 202,
+    "task": "You are in a browser tab. Report the title of the page that is open now. Then open https://httpbin.org/cookies and report the value of the cookie named case100. Do not open any other site.",
+    "error": null,
+    "message": null,
+    "status": "done",
+    "sdk": "browser-use",
+    "model": "openrouter/anthropic/claude-haiku-5.5",
+    "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html",
+    "browser": "chrome",
+    "private_tab_id": "e0dcf41d-e4bf-4015-aa99-eb4d60b88cc4",
+    "max_steps": 8,
+    "timeout_s": 300,
+    "max_usd": 0.1,
+    "llm_key_source": "saved",
+    "created_at": "2026-12-18T12:06:58.363Z",
+    "started_at": "2026-12-18T12:06:58.363Z",
+    "ended_at": "2026-12-18T12:07:34.377Z",
+    "billed_seconds": 23,
+    "seconds": 36,
+    "answer": {
+      "first_page_title": "A Light in the Attic | Books to Scrape - Sandbox",
+      "case100": "mcp-1797595607235"
+    },
+    "success_claim": true,
+    "steps": 3,
+    "agent_seconds": 22,
+    "usage": {
+      "input_tokens": 11497,
+      "output_tokens": 374,
+      "cost_usd": 0.0013233329999999999,
+      "cost_source": "metered",
+      "llm_calls": 3
+    },
+    "sdk_version": "1.0.12",
+    "trace": [
+      "tool: python({\"code\": \"goto_url(\\\"https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html\\\")\\nwait_for_load()\\nt1 = page_info()\\nprint(t1)\\n\"})",
+      "tool: python({\"code\": \"print(js(\\\"document.title\\\"))\"})",
+      "  -> [\"{'url': 'https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html', 'title': 'A Light in the Attic | Books to Scrape - Sandbox', 'w': 1280, 'h': 720, 'sx': 0, 'sy': 0, 'pw",
+      "  -> ['A Light in the Attic | Books to Scrape - Sandbox\\n']",
+      "tool: python({\"code\": \"goto_url(\\\"https://httpbin.org/cookies\\\")\\nwait_for_load()\\nprint(page_info())\\nprint(js(\\\"document.body.innerText\\\"))\\nprint(js(\\\"document.)",
+      "  -> ['{\\'url\\': \\'https://httpbin.org/cookies\\', \\'title\\': \\'\\', \\'w\\': 1280, \\'h\\': 720, \\'sx\\': 0, \\'sy\\': 0, \\'pw\\': 1280, \\'ph\\': 720}\\n{\\n  \"cookies\": {\\n    \"case100\": \"mcp-1797595607235\"",
+      "tool: finish({\"result\": {\"first_page_title\":\"A Light in the Attic | Books to Scrape - Sandbox\",\"case100\":\"mcp-1797595607235\"}, \"success\": true})",
+      "  -> Final result processed."
+    ]
+  },
+  "after": [
+    {
+      "tool": "open_private_tab",
+      "args": {
+        "name": "case 100 agent",
+        "headless": true,
+        "record": false
+      },
+      "ms": 4253,
+      "error": false,
+      "text": "Opened private tab \"case 100 agent\" (chrome, session <id>) back where it was left — 1 page(s), in front: https://httpbin.org/cookies — .\nDrive it with navigate, snapshot, click, type…; a person can watch or take over with live_view. Close it with close_private_tab when done; it opens here again next time."
+    },
+    {
+      "tool": "navigate",
+      "args": {
+        "url": "https://httpbin.org/cookies"
+      },
+      "ms": 2065,
+      "error": false,
+      "text": "200 https://httpbin.org/cookies\nTitle: "
+    },
+    {
+      "tool": "snapshot",
+      "args": {},
+      "ms": 99,
+      "error": false,
+      "text": "- text: \"{ \\\"cookies\\\": { \\\"case100\\\": \\\"mcp-1797595607235\\\" } }\""
+    },
+    {
+      "tool": "close_private_tab",
+      "args": {
+        "name": "case 100 agent"
+      },
+      "ms": 184,
+      "error": false,
+      "text": "Closed private tab \"case 100 agent\" (session <id>). Its profile and where it was left are saved for next time."
+    },
+    {
+      "tool": "delete_private_tab",
+      "args": {
+        "name": "case 100 agent"
+      },
+      "ms": 3228,
+      "error": false,
+      "text": "Deleted private tab \"case 100 agent\" and its profile."
+    }
+  ],
+  "profile_in_use_tries": 0,
+  "saved_after_agent": {
+    "resume_url": "https://httpbin.org/cookies",
+    "driver": null
+  },
+  "cookie_value": "mcp-1797595607235",
+  "total_s": 57.7
+}
