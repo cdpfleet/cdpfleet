@@ -1,27 +1,27 @@
 {
   "name": "cdpfleet",
   "displayName": "cdpfleet",
-  "version": "1.0.0",
-  "description": "Real remote browsers for AI agents: open and drive Chrome, Firefox and more in the cloud, read and screenshot pages, check them from other countries, and hand the browser to a person.",
+  "version": "2.0.0",
+  "description": "Open public web pages in a real Chrome browser in the cloud to read and check them: screenshots, PDFs, Markdown, broken links, JavaScript errors, SEO, security headers, cookies, and how a page looks from other countries or screen sizes. It only looks: it can't click, type, sign in, or save, share or delete anything.",
   "author": {
     "name": "cdpfleet",
     "url": "https://cdpfleet.com"
   },
-  "homepage": "https://cdpfleet.com/docs/mcp",
+  "homepage": "https://cdpfleet.com/docs/mcp/pages",
   "repository": "https://github.com/cdpfleet/cdpfleet",
   "license": "MIT",
   "keywords": [
     "mcp",
-    "browser",
-    "automation",
-    "playwright",
-    "testing",
-    "screenshots"
+    "web-testing",
+    "screenshots",
+    "seo",
+    "broken-links",
+    "accessibility"
   ],
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Open my staging site in Firefox and tell me what looks broken.",
-    "Screenshot our pricing page as seen from Germany and Japan.",
-    "Check this page for broken links and JavaScript errors."
+    "Check our pricing page for broken links and JavaScript errors.",
+    "Show me how our home page looks on a phone, a tablet and a desktop screen.",
+    "Compare our home page as seen from the US and Germany."
   ]
 }

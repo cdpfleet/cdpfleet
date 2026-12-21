@@ -4,13 +4,13 @@
     "name": "cdpfleet"
   },
   "metadata": {
-    "description": "Real remote browsers for AI agents: open and drive Chrome, Firefox and more in the cloud, read and screenshot pages, check them from other countries, and hand the browser to a person."
+    "description": "Open public web pages in a real Chrome browser in the cloud to read and check them: screenshots, PDFs, Markdown, broken links, JavaScript errors, SEO, security headers, cookies, and how a page looks from other countries or screen sizes. It only looks: it can't click, type, sign in, or save, share or delete anything."
   },
   "plugins": [
     {
       "name": "cdpfleet",
       "source": "plugins/cdpfleet",
-      "description": "Real remote browsers for AI agents: open and drive Chrome, Firefox and more in the cloud, read and screenshot pages, check them from other countries, and hand the browser to a person."
+      "description": "Open public web pages in a real Chrome browser in the cloud to read and check them: screenshots, PDFs, Markdown, broken links, JavaScript errors, SEO, security headers, cookies, and how a page looks from other countries or screen sizes. It only looks: it can't click, type, sign in, or save, share or delete anything."
     }
   ]
 }
