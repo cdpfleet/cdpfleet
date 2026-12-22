@@ -1,0 +1,366 @@
+{
+  "runs": [
+    {
+      "pass": "tonight",
+      "site": "etsy",
+      "url": "https://www.etsy.com/search?q=desk%20lamp",
+      "at": "2026-12-22T02:03:09.033Z",
+      "status": "done",
+      "error": null,
+      "ok": true,
+      "stopped": "reached",
+      "order": [
+        "camoufox_warm",
+        "chrome_warm",
+        "camoufox_links",
+        "camoufox_mac_warm",
+        "patchright_warm",
+        "edge_windows_warm",
+        "android_patchright",
+        "patchright_mac_warm",
+        "mobile_iphone",
+        "chrome_windows_new",
+        "rebrowser_warm",
+        "firefox_warm",
+        "brave_warm",
+        "patchright_search_referer",
+        "camoufox_long_warm"
+      ],
+      "learned": true,
+      "attempts": [
+        {
+          "recipe": "camoufox_warm",
+          "engine": "camoufox",
+          "outcome": "reached",
+          "where": "target",
+          "block": null,
+          "http_status": 200,
+          "seconds": 74,
+          "protected_by": [
+            "datadome"
+          ]
+        }
+      ],
+      "winner": "camoufox_warm",
+      "engine": "camoufox",
+      "entry": null,
+      "http_status": 200,
+      "title": "Desk lamp - Etsy",
+      "cookies": 20,
+      "resi_mb": 0.03,
+      "seconds": 74
+    },
+    {
+      "pass": "tonight",
+      "site": "digikey",
+      "url": "https://www.digikey.com/en/products/filter/chip-resistor-surface-mount/52",
+      "at": "2026-12-22T02:04:23.592Z",
+      "status": "done",
+      "error": null,
+      "ok": true,
+      "stopped": "reached",
+      "order": [
+        "camoufox_warm",
+        "camoufox_mac_warm",
+        "patchright_warm",
+        "chrome_warm",
+        "camoufox_links",
+        "edge_windows_warm",
+        "android_patchright",
+        "patchright_mac_warm",
+        "mobile_iphone",
+        "chrome_windows_new",
+        "rebrowser_warm",
+        "firefox_warm",
+        "brave_warm",
+        "patchright_search_referer",
+        "camoufox_long_warm"
+      ],
+      "learned": true,
+      "attempts": [
+        {
+          "recipe": "camoufox_warm",
+          "engine": "camoufox",
+          "outcome": "reached",
+          "where": "target",
+          "block": null,
+          "http_status": 200,
+          "seconds": 77,
+          "protected_by": [
+            "cloudflare"
+          ]
+        }
+      ],
+      "winner": "camoufox_warm",
+      "engine": "camoufox",
+      "entry": null,
+      "http_status": 200,
+      "title": "Chip Resistor - Surface Mount | Resistors | DigiKey",
+      "cookies": 50,
+      "resi_mb": 14.5,
+      "seconds": 78
+    },
+    {
+      "pass": "tonight",
+      "site": "mouser",
+      "url": "https://www.mouser.com/c/passive-components/resistors/",
+      "at": "2026-12-22T02:05:41.615Z",
+      "status": "done",
+      "error": null,
+      "ok": true,
+      "stopped": "reached",
+      "order": [
+        "camoufox_mac_warm",
+        "camoufox_warm",
+        "patchright_warm",
+        "chrome_warm",
+        "camoufox_links",
+        "edge_windows_warm",
+        "android_patchright",
+        "patchright_mac_warm",
+        "mobile_iphone",
+        "chrome_windows_new",
+        "rebrowser_warm",
+        "firefox_warm",
+        "brave_warm",
+        "patchright_search_referer",
+        "camoufox_long_warm"
+      ],
+      "learned": true,
+      "attempts": [
+        {
+          "recipe": "camoufox_mac_warm",
+          "engine": "camoufox",
+          "outcome": "reached",
+          "where": "target",
+          "block": null,
+          "http_status": 200,
+          "seconds": 58,
+          "protected_by": [
+            "datadome",
+            "akamai"
+          ]
+        }
+      ],
+      "winner": "camoufox_mac_warm",
+      "engine": "camoufox",
+      "entry": null,
+      "http_status": 200,
+      "title": "Resistors \u2013 Mouser",
+      "cookies": 84,
+      "resi_mb": 6.49,
+      "seconds": 58
+    },
+    {
+      "pass": "tonight",
+      "site": "wayfair",
+      "url": "https://www.wayfair.com/keyword.php?keyword=desk",
+      "at": "2026-12-22T02:06:39.795Z",
+      "status": "done",
+      "error": null,
+      "ok": true,
+      "stopped": "reached",
+      "order": [
+        "camoufox_mac_warm",
+        "camoufox_warm",
+        "patchright_warm",
+        "chrome_warm",
+        "camoufox_links",
+        "edge_windows_warm",
+        "android_patchright",
+        "patchright_mac_warm",
+        "mobile_iphone",
+        "chrome_windows_new",
+        "rebrowser_warm",
+        "firefox_warm",
+        "brave_warm",
+        "patchright_search_referer",
+        "camoufox_long_warm"
+      ],
+      "learned": true,
+      "attempts": [
+        {
+          "recipe": "camoufox_mac_warm",
+          "engine": "camoufox",
+          "outcome": "error",
+          "where": "home",
+          "block": null,
+          "http_status": null,
+          "seconds": 14,
+          "error": "page.goto: SSL_ERROR_UNKNOWN"
+        },
+        {
+          "recipe": "camoufox_mac_warm",
+          "engine": "camoufox",
+          "outcome": "reached",
+          "where": "target",
+          "block": null,
+          "http_status": 200,
+          "seconds": 77,
+          "protected_by": [
+            "datadome",
+            "perimeterx",
+            "cloudflare"
+          ]
+        }
+      ],
+      "winner": "camoufox_mac_warm",
+      "engine": "camoufox",
+      "entry": null,
+      "http_status": 200,
+      "title": "Desks | Computer Furniture Desk & Desks For An Office",
+      "cookies": 50,
+      "resi_mb": 8.01,
+      "seconds": 91
+    }
+  ],
+  "plain": [
+    {
+      "site": "etsy",
+      "url": "https://www.etsy.com/search?q=desk%20lamp",
+      "at": "2026-12-22T02:09:51.658Z",
+      "http_status": 403,
+      "title": "etsy.com",
+      "text_chars": 0,
+      "block": {
+        "vendor": "datadome",
+        "kind": null,
+        "signature": "datadome_page"
+      },
+      "seconds": 15
+    },
+    {
+      "site": "digikey",
+      "url": "https://www.digikey.com/en/products/filter/chip-resistor-surface-mount/52",
+      "at": "2026-12-22T02:10:06.200Z",
+      "http_status": 403,
+      "title": "Just a moment...",
+      "text_chars": 263,
+      "block": {
+        "vendor": "cloudflare",
+        "kind": "challenge",
+        "signature": "cf_challenge"
+      },
+      "seconds": 12
+    },
+    {
+      "site": "mouser",
+      "url": "https://www.mouser.com/c/passive-components/resistors/",
+      "at": "2026-12-22T02:10:17.977Z",
+      "http_status": 403,
+      "title": "Access to this page has been denied.",
+      "text_chars": 898,
+      "block": {
+        "vendor": "perimeterx",
+        "kind": "denied",
+        "signature": "px_denied_text"
+      },
+      "seconds": 14
+    },
+    {
+      "site": "wayfair",
+      "url": "https://www.wayfair.com/keyword.php?keyword=desk",
+      "at": "2026-12-22T02:10:31.549Z",
+      "http_status": 429,
+      "title": "Access to this page has been denied",
+      "text_chars": 128,
+      "block": {
+        "vendor": "perimeterx",
+        "kind": "press_hold",
+        "signature": "px_press_hold"
+      },
+      "seconds": 14
+    }
+  ],
+  "memory_after": {
+    "read_at": "2026-12-22T02:09:30Z",
+    "note": "what the tool remembers per site (hostname, per recipe: reached, failed), read after tonight's four runs",
+    "hosts": {
+      "etsy.com": {
+        "patchright_warm": [
+          0,
+          2
+        ],
+        "camoufox_warm": [
+          6,
+          1
+        ],
+        "chrome_warm": [
+          3,
+          1
+        ],
+        "edge_windows_warm": [
+          0,
+          1
+        ],
+        "camoufox_links": [
+          1,
+          0
+        ]
+      },
+      "digikey.com": {
+        "camoufox_warm": [
+          2,
+          0
+        ]
+      },
+      "mouser.com": {
+        "camoufox_warm": [
+          0,
+          1
+        ],
+        "patchright_warm": [
+          0,
+          1
+        ],
+        "chrome_warm": [
+          0,
+          1
+        ],
+        "camoufox_links": [
+          0,
+          1
+        ],
+        "camoufox_mac_warm": [
+          3,
+          0
+        ]
+      },
+      "wayfair.com": {
+        "camoufox_warm": [
+          0,
+          2
+        ],
+        "patchright_warm": [
+          0,
+          2
+        ],
+        "chrome_warm": [
+          0,
+          1
+        ],
+        "camoufox_mac_warm": [
+          2,
+          0
+        ]
+      }
+    }
+  },
+  "mcp": {
+    "at": "2026-12-22T02:26:25.273Z",
+    "prompt": "Get a real browser to https://www.digikey.com/en/products/filter/chip-resistor-surface-mount/52 from the US, try up to 5 setups, and tell me which one got through and on which attempt.",
+    "calls": [
+      {
+        "tool": "reach_page",
+        "args": {
+          "url": "https://www.digikey.com/en/products/filter/chip-resistor-surface-mount/52",
+          "country": "us",
+          "max_attempts": 5
+        },
+        "error": false,
+        "seconds": 100,
+        "text": "Reached https://www.digikey.com/en/products/filter/chip-resistor-surface-mount/52 (HTTP 200, \"Chip Resistor - Surface Mount | Resistors | DigiKey\"): reached, 1 attempts in 99 s. Residential traffic 6.63 MB (whole account while it ran).\n\n- camoufox_warm (camoufox): reached at target, HTTP 200, 99 s"
+      }
+    ]
+  }
+}
