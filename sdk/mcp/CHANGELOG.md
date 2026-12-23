@@ -1,7 +1,13 @@
 # Changelog
 
-## Unreleased (hosted server only)
+## 0.6.0 — 2026-12-23
 
+- `reach_page`: open a page that turns a plain browser away. It tries real browser setups one after another, each on a fresh
+  residential IP, waits out the bot checks a visitor gets, and hands back the cookies and the setup that got through so
+  your own code can carry on there. It stops early when the site says the page doesn't exist.
+- `browser: "best"` (Best coverage, dedicated plans with 2+ threads) on every page tool that takes a browser, and on
+  `create_monitor`: the page is reached first through those setups, then the tool runs there. `list_monitors` names the
+  setup that got in.
 - `make_guide`: a step-by-step guide on a public page from steps you give (click, type, press, wait): a picture a step
   with the place framed, as one HTML file and a PowerPoint (`POST /v1/tools/guide`).
 - `run_form_rows`: a recorded and tested form run once per row, from a list of objects or CSV text

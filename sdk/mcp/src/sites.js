@@ -17,7 +17,7 @@ const ended = (r) => `${r.not_loaded ? `\n${r.not_loaded} pages left out: they d
 const video = (r) => (r.files?.video ? `Video (kept an hour): ${r.files.video.url}\n${r.video.seconds} s, ${r.video.width}×${r.video.height}, ${r.files.video.bytes} bytes, no sound` : 'No video: no page could be filmed.');
 
 // Reach a protected page: one line per attempt, then the page reached and how to keep using it.
-const REACH_STOP = { reached: 'reached', max_attempts: 'every attempt asked for was used', time: 'the run\'s time was up', launch_failed: 'a browser couldn\'t start' };
+const REACH_STOP = { reached: 'reached', max_attempts: 'every attempt asked for was used', time: 'the run\'s time was up', launch_failed: 'a browser couldn\'t start', not_found: 'the site says the page doesn\'t exist (404)', blocked_by_proxy: 'our residential proxy doesn\'t go to this site (it works through your own proxy)' };
 const attemptLine = (a, n) => `${n + 1}. ${a.recipe} (${a.engine}): ${a.outcome}${a.block ? `, ${a.block.vendor}${a.block.kind ? ` ${a.block.kind}` : ''}${a.block.detail ? ` (${a.block.detail})` : ''}` : ''}${a.error ? `, ${a.error}` : ''} at ${a.where}, HTTP ${a.http_status ?? '?'}, ${a.seconds} s`;
 function reachText(r) {
   const head = `${r.ok ? `Reached ${r.final_url} (HTTP ${r.http_status}, "${r.title || ''}")` : 'No recipe got the real page'}: ${REACH_STOP[r.stopped] || r.stopped}, ${r.attempts.length} attempts in ${r.seconds} s.${r.resi_mb != null ? ` Residential traffic ${r.resi_mb} MB (whole account while it ran).` : ''}`;
