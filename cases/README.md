@@ -4,6 +4,7 @@ Hard, real browser-automation problems solved end to end — what we tried, whic
 
 | # | Case | Difficulty | Browsers |
 |---|---|---|---|
+| #102 | [Monitor a page that turns bots away](102-monitor-a-page-that-turns-bots-away) | Easy | Camoufox, Google Chrome |
 | #101 | [Reach a protected page, attempt by attempt](101-reach-a-protected-page) | Medium | Camoufox, Google Chrome, Patchright |
 | #100 | [Give an AI agent a browser that remembers](100-a-browser-that-remembers) | Medium | Google Chrome |
 | #99 | [Same product, several countries: what Price check and Access check see](99-same-product-several-countries) | Easy | Camoufox |

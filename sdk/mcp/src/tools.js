@@ -857,7 +857,7 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
   }, tool(async ({ job_id: id, wait_s: waitS }) => agentOutcome(id, waitS)));
 
   // Monitors (cdpfleet.com/docs/monitors, paid plans): a page checked on a schedule, its changes kept as diffs.
-  const monitorLine = (m) => `${m.monitor_id}  ${m.tool ? `${m.tool} of ` : ''}${m.url}  every ${m.schedule?.every || m.every || m.schedule?.cron || m.cron || '?'}  ${m.active === false ? 'paused' : 'active'}  last ${m.last_status || '-'}${m.last_error ? ` (${m.last_error})` : ''}  checks ${m.checks ?? 0}, changes ${m.changes ?? 0}`;
+  const monitorLine = (m) => `${m.monitor_id}  ${m.tool ? `${m.tool} of ` : ''}${m.url}  every ${m.schedule?.every || m.every || m.schedule?.cron || m.cron || '?'}  ${m.active === false ? 'paused' : 'active'}  last ${m.last_status || '-'}${m.last_error ? ` (${m.last_error})` : ''}  checks ${m.checks ?? 0}, changes ${m.changes ?? 0}${m.last_coverage ? `  last got in with ${m.last_coverage.name || m.last_coverage.recipe} on attempt ${m.last_coverage.attempt}` : ''}`;
 
   server.registerTool('create_monitor', {
     description: 'Watch a page for changes on a schedule (paid plans): each check loads it in a real browser and compares it with last time; changes are kept as diffs (read them with get_monitor_changes) and can go to a webhook or email. With tool, a Toolbox check runs daily or weekly instead, and you are told only when something new is wrong.',
@@ -872,13 +872,14 @@ export function createServer({ apiKey, defaultProxy, state = createState({ apiKe
       remove: z.array(z.string()).max(20).optional().describe('Elements to drop first (ads, banners)'),
       ignore: z.array(z.string()).max(20).optional().describe('Regular expressions removed before comparing (dates, counters)'),
       country: where.country,
+      browser: z.enum(['best']).optional().describe('"best" (Best coverage, dedicated plans of 2+ threads): each check first reaches the page through real browser setups on residential IPs, for a page that turns a plain browser away. Without tool'),
       webhook_url: z.string().url().optional().describe('POST each change here (signed with your webhook secret)'),
       email: z.boolean().default(false).describe('Also email each change to the account'),
     },
-  }, tool(async ({ url, every, cron, tool: check, options, format, selector, remove, ignore, country, webhook_url: hook, email }) => {
+  }, tool(async ({ url, every, cron, tool: check, options, format, selector, remove, ignore, country, browser, webhook_url: hook, email }) => {
     if (!every === !cron) throw new Error('Give either every or cron.');
     const deliver = hook || email ? only({ webhook: hook ? { url: hook } : undefined, email: email || undefined }) : undefined;
-    const m = await api('POST', '/v1/monitors', only(check ? { url, every, cron, tool: check, options: { ...options, ...(selector ? { selector } : {}), ...(country ? { country } : {}) }, ignore, deliver } : { url, every, cron, format, selector, remove, ignore, country, deliver }));
+    const m = await api('POST', '/v1/monitors', only(check ? { url, every, cron, tool: check, options: { ...options, ...(selector ? { selector } : {}), ...(country ? { country } : {}) }, ignore, deliver } : { url, every, cron, format, selector, remove, ignore, country, browser, deliver }));
     return text(`Monitor created:\n${monitorLine(m)}\nThe first check stores a baseline; later checks report changes. Read them with get_monitor_changes (monitor_id "${m.monitor_id}").`);
   }));
 

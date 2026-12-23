@@ -17,7 +17,7 @@ const ended = (r) => `${r.not_loaded ? `\n${r.not_loaded} pages left out: they d
 const video = (r) => (r.files?.video ? `Video (kept an hour): ${r.files.video.url}\n${r.video.seconds} s, ${r.video.width}×${r.video.height}, ${r.files.video.bytes} bytes, no sound` : 'No video: no page could be filmed.');
 
 // Reach a protected page: one line per attempt, then the page reached and how to keep using it.
-const REACH_STOP = { reached: 'reached', max_attempts: 'every attempt asked for was used', captcha: 'two attempts hit a CAPTCHA that needs a person', time: 'the run\'s time was up', launch_failed: 'a browser couldn\'t start' };
+const REACH_STOP = { reached: 'reached', max_attempts: 'every attempt asked for was used', time: 'the run\'s time was up', launch_failed: 'a browser couldn\'t start' };
 const attemptLine = (a, n) => `${n + 1}. ${a.recipe} (${a.engine}): ${a.outcome}${a.block ? `, ${a.block.vendor}${a.block.kind ? ` ${a.block.kind}` : ''}${a.block.detail ? ` (${a.block.detail})` : ''}` : ''}${a.error ? `, ${a.error}` : ''} at ${a.where}, HTTP ${a.http_status ?? '?'}, ${a.seconds} s`;
 function reachText(r) {
   const head = `${r.ok ? `Reached ${r.final_url} (HTTP ${r.http_status}, "${r.title || ''}")` : 'No recipe got the real page'}: ${REACH_STOP[r.stopped] || r.stopped}, ${r.attempts.length} attempts in ${r.seconds} s.${r.resi_mb != null ? ` Residential traffic ${r.resi_mb} MB (whole account while it ran).` : ''}`;
@@ -87,7 +87,7 @@ export function registerSites({ server, z, tool, pageInput, run }) {
     inputSchema: {
       url: z.string().url().describe('The page to reach (not only the homepage)'),
       country: z.string().length(2).optional().describe('Exit country of the residential IPs, two letters (default us)'),
-      max_attempts: z.number().int().min(1).max(15).optional().describe('Browser setups to try at most, each a session and a fresh IP (default 5)'),
+      max_attempts: z.number().int().min(1).max(15).optional().describe('Browser setups to try at most, each a session and a fresh IP (default 15, every setup)'),
       expect: z.union([z.string().min(2).max(200), z.object({ selector: z.string().max(300).optional(), text: z.string().min(2).max(200).optional() })]).optional()
         .describe('What the real page has, if you know it: a text such as "Add to cart", or {selector, text}. A page without it counts as the wrong page'),
     },

@@ -1,0 +1,29 @@
+{
+  "measured_at": "2026-12-23T03:01:24.415Z",
+  "language": "node",
+  "url": "https://www.etsy.com/search?q=desk%20lamp",
+  "plain": {
+    "status": "error",
+    "error": "The operation was aborted due to timeout",
+    "seconds": 71
+  },
+  "best": {
+    "status": "baseline",
+    "error": null,
+    "seconds": 101,
+    "coverage": {
+      "recipe": "camoufox_warm",
+      "name": "Camoufox as Windows, warmed up",
+      "attempt": 1,
+      "tried_first": "camoufox_warm",
+      "learned": true,
+      "attempts": [
+        {
+          "recipe": "camoufox_warm",
+          "outcome": "reached"
+        }
+      ]
+    }
+  },
+  "total_s": 172
+}

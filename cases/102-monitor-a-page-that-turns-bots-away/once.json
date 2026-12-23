@@ -1,0 +1,187 @@
+{
+  "url": "https://www.etsy.com/search?q=desk%20lamp",
+  "started_at": "2026-12-23T02:11:56.084Z",
+  "monitors": {
+    "plain": "48fb7444-cd7d-4d72-9019-d0782ba9ae2b",
+    "best": "41fbd3b2-61d5-46e4-a161-7291ad90efb5"
+  },
+  "checks": [
+    {
+      "round": 1,
+      "monitor": "plain",
+      "at": "2026-12-23T02:12:47.923Z",
+      "status": "error",
+      "error": "The operation was aborted due to timeout",
+      "seconds": 60,
+      "resi_mb": 6.73
+    },
+    {
+      "round": 1,
+      "monitor": "best",
+      "at": "2026-12-23T02:15:38.414Z",
+      "status": "baseline",
+      "error": null,
+      "seconds": 81,
+      "resi_mb": 9.72,
+      "coverage": {
+        "recipe": "camoufox_warm",
+        "name": "Camoufox as Windows, warmed up",
+        "engine": "camoufox",
+        "attempt": 2,
+        "tried_first": "camoufox_warm",
+        "learned": true,
+        "reach_seconds": 69,
+        "attempts": [
+          {
+            "recipe": "camoufox_warm",
+            "outcome": "error",
+            "where": "home",
+            "http_status": null,
+            "block": null,
+            "seconds": 8
+          },
+          {
+            "recipe": "camoufox_warm",
+            "outcome": "reached",
+            "where": "target",
+            "http_status": 200,
+            "block": null,
+            "seconds": 50
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "monitor": "plain",
+      "at": "2026-12-23T02:33:08.294Z",
+      "status": "error",
+      "error": "The operation was aborted due to timeout",
+      "seconds": 50,
+      "resi_mb": 0
+    },
+    {
+      "round": 2,
+      "monitor": "best",
+      "at": "2026-12-23T02:39:18.317Z",
+      "status": "changed",
+      "error": null,
+      "seconds": 282,
+      "resi_mb": 16.09,
+      "coverage": {
+        "recipe": "chrome_warm",
+        "name": "Chrome, desktop, warmed up",
+        "engine": "chrome",
+        "attempt": 3,
+        "tried_first": "camoufox_warm",
+        "learned": true,
+        "reach_seconds": 276,
+        "attempts": [
+          {
+            "recipe": "camoufox_warm",
+            "outcome": "error",
+            "where": "target",
+            "http_status": 200,
+            "block": null,
+            "seconds": 117
+          },
+          {
+            "recipe": "camoufox_warm",
+            "outcome": "turned_away",
+            "where": "target",
+            "http_status": 200,
+            "block": null,
+            "seconds": 64
+          },
+          {
+            "recipe": "chrome_warm",
+            "outcome": "reached",
+            "where": "target",
+            "http_status": 200,
+            "block": null,
+            "seconds": 57
+          }
+        ]
+      }
+    },
+    {
+      "round": 3,
+      "monitor": "plain",
+      "at": "2026-12-23T02:56:41.466Z",
+      "status": "error",
+      "error": "The operation was aborted due to timeout",
+      "seconds": 50,
+      "resi_mb": 0
+    },
+    {
+      "round": 3,
+      "monitor": "best",
+      "at": "2026-12-23T02:59:38.350Z",
+      "status": "changed",
+      "error": null,
+      "seconds": 91,
+      "resi_mb": 7.51,
+      "coverage": {
+        "recipe": "camoufox_warm",
+        "name": "Camoufox as Windows, warmed up",
+        "engine": "camoufox",
+        "attempt": 1,
+        "tried_first": "camoufox_warm",
+        "learned": true,
+        "reach_seconds": 83,
+        "attempts": [
+          {
+            "recipe": "camoufox_warm",
+            "outcome": "reached",
+            "where": "target",
+            "http_status": 200,
+            "block": null,
+            "seconds": 61
+          }
+        ]
+      }
+    }
+  ],
+  "changes": {
+    "plain": [],
+    "best": [
+      {
+        "added": 369,
+        "removed": 386,
+        "sample": [
+          "-Fandoms",
+          "-Globe Bedside Lamp, Japandi Table Light, Minimalist Orb Lamp, Warm Ambient Lighting",
+          "-Ad・By AmbientLightingCo",
+          "-Ad from shop AmbientLightingCo",
+          "-Sale Price $76.80",
+          "-$76.80",
+          "-$96.00",
+          "-Original Price $96.00",
+          "-(20% off)",
+          "+15.5″ Mini Spanish Alabaster Natural Stone Table Lamp, Bottleneck Style with Round Base, Uno Fitter Drum Shade",
+          "+Ad・By RoyalLAMPSHADES",
+          "+Ad from shop royalLAMPSHADES"
+        ]
+      },
+      {
+        "added": 346,
+        "removed": 351,
+        "sample": [
+          "-Axis Solid Brass Table Lamp | Minimalist Desk Lamp | Modern Metal Drum Shade | Mid Century Modern Bedside Light | Luxury Office Lighting",
+          "-Ad・By WorldsOfDecor",
+          "-Ad from shop WorldsOfDecor",
+          "-Sale Price $154.94",
+          "-$154.94",
+          "-$281.72",
+          "-Original Price $281.72",
+          "-(45% off)",
+          "-Free shipping",
+          "-Limited stock",
+          "+Globe Bedside Lamp, Japandi Table Light, Minimalist Orb Lamp, Warm Ambient Lighting",
+          "+Ad・By AmbientLightingCo"
+        ]
+      }
+    ]
+  },
+  "finished_at": "2026-12-23T03:01:13.127Z"
+}
