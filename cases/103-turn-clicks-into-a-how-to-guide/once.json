@@ -1,0 +1,31 @@
+{
+  "at": "2026-12-24T02:32:24.945Z",
+  "prompt": "Make me a step-by-step guide for getting Python for Windows from python.org: open Downloads, then the Windows link under \"Looking for Python with a different OS?\".",
+  "call": {
+    "tool": "make_guide",
+    "args": {
+      "url": "https://www.python.org/",
+      "name": "Get Python for Windows",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#downloads > a",
+          "say": "Open Downloads"
+        },
+        {
+          "action": "click",
+          "selector": "p a[href=\"/downloads/windows/\"]",
+          "say": "Under \"Looking for Python with a different OS?\", click Windows"
+        },
+        {
+          "action": "wait",
+          "value": 1000
+        }
+      ]
+    },
+    "error": false,
+    "seconds": 19.3,
+    "links": 5,
+    "text": "HTTP 200 · https://www.python.org/downloads/windows/\nA guide of 3 steps: \"Get Python for Windows\", starting at https://www.python.org/.\n\n1. Open Downloads\n2. Under \"Looking for Python with a different OS?\", click Windows\n3. Wait a moment"
+  }
+}

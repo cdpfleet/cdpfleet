@@ -1,0 +1,129 @@
+{
+  "measured_at": "2026-12-24T02:41:53.309Z",
+  "language": "node",
+  "guides": [
+    {
+      "name": "Save a Wikipedia article as a PDF",
+      "url": "https://en.wikipedia.org/wiki/Web_browser",
+      "status": "done",
+      "seconds": 17.6,
+      "ok": true,
+      "failed": null,
+      "steps": [
+        {
+          "n": 1,
+          "action": "click",
+          "text": "Open the Tools menu",
+          "framed": true,
+          "url": "https://en.wikipedia.org/wiki/Web_browser",
+          "picture_bytes": 135045
+        },
+        {
+          "n": 2,
+          "action": "click",
+          "text": "Click “Download as PDF”",
+          "framed": true,
+          "url": "https://en.wikipedia.org/w/index.php?title=Special:DownloadAsPdf&page=Web_browser&action=show-download-screen",
+          "picture_bytes": 138974
+        },
+        {
+          "n": 3,
+          "action": "wait",
+          "text": "Wait a moment",
+          "framed": false,
+          "url": "https://en.wikipedia.org/w/index.php?title=Special:DownloadAsPdf&page=Web_browser&action=show-download-screen",
+          "picture_bytes": 44912
+        }
+      ],
+      "html": {
+        "bytes": 426353,
+        "pictures": 3,
+        "inline_pictures": 3,
+        "outside_loads": 0
+      },
+      "slides": {
+        "bytes": 341248,
+        "zip": true,
+        "slides": 4
+      }
+    },
+    {
+      "name": "Get Python for Windows",
+      "url": "https://www.python.org/",
+      "status": "done",
+      "seconds": 45.2,
+      "ok": false,
+      "failed": {
+        "step": 2,
+        "error": "step_ambiguous",
+        "message": "Step 2: Several visible elements fit \"Windows\"; give a selector that fits one."
+      },
+      "steps": [
+        {
+          "n": 1,
+          "action": "click",
+          "text": "Open Downloads",
+          "framed": true,
+          "url": "https://www.python.org/downloads/",
+          "picture_bytes": 100169
+        }
+      ],
+      "html": {
+        "bytes": 134322,
+        "pictures": 1,
+        "inline_pictures": 1,
+        "outside_loads": 0
+      },
+      "slides": {
+        "bytes": 116471,
+        "zip": true,
+        "slides": 2
+      }
+    },
+    {
+      "name": "Get Python for Windows",
+      "url": "https://www.python.org/",
+      "status": "done",
+      "seconds": 22,
+      "ok": true,
+      "failed": null,
+      "steps": [
+        {
+          "n": 1,
+          "action": "click",
+          "text": "Open Downloads",
+          "framed": true,
+          "url": "https://www.python.org/downloads/",
+          "picture_bytes": 111025
+        },
+        {
+          "n": 2,
+          "action": "click",
+          "text": "Under \"Looking for Python with a different OS?\", click Windows",
+          "framed": true,
+          "url": "https://www.python.org/downloads/windows/",
+          "picture_bytes": 115640
+        },
+        {
+          "n": 3,
+          "action": "wait",
+          "text": "Wait a moment",
+          "framed": false,
+          "url": "https://www.python.org/downloads/windows/",
+          "picture_bytes": 99736
+        }
+      ],
+      "html": {
+        "bytes": 436300,
+        "pictures": 3,
+        "inline_pictures": 3,
+        "outside_loads": 0
+      },
+      "slides": {
+        "bytes": 348758,
+        "zip": true,
+        "slides": 4
+      }
+    }
+  ]
+}
