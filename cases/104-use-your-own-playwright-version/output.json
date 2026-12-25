@@ -1,0 +1,302 @@
+{
+  "measured_at": "2026-12-25T02:05:58.291Z",
+  "language": "node",
+  "client": "1.60",
+  "engines": [
+    {
+      "engine": "chrome",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "edge",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "brave",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "opera",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "whale",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "yandex",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "chromium",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "patchright",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "rebrowser",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.64"
+      ]
+    },
+    {
+      "engine": "camoufox",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64"
+      ]
+    },
+    {
+      "engine": "firefox",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    },
+    {
+      "engine": "webkit",
+      "status": 400,
+      "error": "unsupported_playwright_version",
+      "supported": [
+        "1.56",
+        "1.57",
+        "1.58",
+        "1.59",
+        "1.60",
+        "1.61",
+        "1.62",
+        "1.63",
+        "1.64",
+        "1.65",
+        "1.66"
+      ]
+    }
+  ],
+  "attempts": [
+    {
+      "label": "no playwright_client",
+      "engine": "firefox",
+      "sent": {},
+      "launch_status": 200,
+      "error": null,
+      "playwright_version": "1.60.0",
+      "connect": {
+        "ok": true,
+        "via": "playwright",
+        "title": "Example Domain"
+      }
+    },
+    {
+      "label": "playwright_client 1.64",
+      "engine": "firefox",
+      "sent": {
+        "playwright_client": "1.64"
+      },
+      "launch_status": 200,
+      "error": null,
+      "playwright_version": "1.64.1",
+      "connect": {
+        "ok": false,
+        "via": "playwright",
+        "status": 428,
+        "error": "playwright_version_mismatch",
+        "message": "browserType.connect: WebSocket error: 428 playwright_version_mismatch: Playwright version mismatch: server version v1.64, client version v1.60. Use a Playwright 1.64.x client for this session (launch it with playwright_client \"1.60\" to get a matching server)."
+      }
+    },
+    {
+      "label": "playwright_client 1.60 (the installed client)",
+      "engine": "firefox",
+      "sent": {
+        "playwright_client": "1.60"
+      },
+      "launch_status": 200,
+      "error": null,
+      "playwright_version": "1.60.0",
+      "connect": {
+        "ok": true,
+        "via": "playwright",
+        "title": "Example Domain"
+      }
+    },
+    {
+      "label": "no playwright_client",
+      "engine": "rebrowser",
+      "sent": {},
+      "launch_status": 200,
+      "error": null,
+      "playwright_version": "1.64.102",
+      "connect": {
+        "ok": false,
+        "via": "playwright",
+        "status": 428,
+        "error": "playwright_version_mismatch",
+        "message": "browserType.connect: WebSocket error: 428 playwright_version_mismatch: Playwright version mismatch: server version v1.64, client version v1.60. Use a Playwright 1.64.x client for this session (launch it with playwright_client \"1.60\" to get a matching server)."
+      }
+    },
+    {
+      "label": "playwright_client 1.60 (the installed client)",
+      "engine": "rebrowser",
+      "sent": {
+        "playwright_client": "1.60"
+      },
+      "launch_status": 400,
+      "error": "unsupported_playwright_version",
+      "playwright_version": null,
+      "connect": null,
+      "supported": [
+        "1.64"
+      ]
+    },
+    {
+      "label": "cdp: true, connect over CDP",
+      "engine": "chrome",
+      "sent": {
+        "cdp": true
+      },
+      "launch_status": 200,
+      "error": null,
+      "playwright_version": "1.60.0",
+      "connect": {
+        "ok": true,
+        "via": "cdp",
+        "title": "Example Domain"
+      }
+    }
+  ]
+}

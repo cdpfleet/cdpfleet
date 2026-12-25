@@ -4,6 +4,7 @@ Hard, real browser-automation problems solved end to end — what we tried, whic
 
 | # | Case | Difficulty | Browsers |
 |---|---|---|---|
+| #104 | [Use your own Playwright version](104-use-your-own-playwright-version) | Easy | Firefox, Rebrowser, Camoufox, Google Chrome |
 | #103 | [Turn clicks into a how-to guide](103-turn-clicks-into-a-how-to-guide) | Easy | Google Chrome |
 | #102 | [Monitor a page that turns bots away](102-monitor-a-page-that-turns-bots-away) | Easy | Camoufox, Google Chrome |
 | #101 | [Reach a protected page, attempt by attempt](101-reach-a-protected-page) | Medium | Camoufox, Google Chrome, Patchright |
